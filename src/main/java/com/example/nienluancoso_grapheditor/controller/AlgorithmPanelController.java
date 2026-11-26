@@ -98,12 +98,12 @@ public class AlgorithmPanelController {
                 && hasAlgorithm
                 && validSource
                 && validTarget;
+        runButton.setDisable(!canRun);
         boolean supportsVisualization =
                 "DFS".equals(algorithm) || "BFS".equals(algorithm);
         runStepByStepButton.setDisable(
                 !canRun || !supportsVisualization
         );
-        runStepByStepButton.setDisable(!canRun);
 
         // Chưa có kết quả thuật toán để reset ở giai đoạn này.
         resetButton.setDisable(true);
