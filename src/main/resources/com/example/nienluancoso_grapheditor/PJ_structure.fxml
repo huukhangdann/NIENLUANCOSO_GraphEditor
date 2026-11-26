@@ -375,18 +375,18 @@
                                                                         <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
                                                                     </padding>
                                                                     <children>
-                                                                        <Label fx:id="pseudoLine1" text="1. Initialize visited = {}, Stack S = empty" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine2" text="2. Push start into S" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine3" text="3. WHILE S is not empty:" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine4" text="4.     Pop vertex u from S" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine5" text="5.     IF u has been visited:" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine6" text="6.         Skip u" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine7" text="7.     Add u to result and mark visited" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine8" text="8.     Sort adjacent vertices ascending" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine9" text="9.     Iterate adjacent vertices in reverse" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine10" text="10.        IF v is not visited:" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine11" text="11.            Push v into S" wrapText="true"/>
-                                                                        <Label fx:id="pseudoLine12" text="12. RETURN result" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine1" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine2" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine3" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine4" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine5" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine6" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine7" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine8" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine9" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine10" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine11" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine12"  wrapText="true"/>
                                                                     </children>
                                                                 </VBox>
                                                             </content>

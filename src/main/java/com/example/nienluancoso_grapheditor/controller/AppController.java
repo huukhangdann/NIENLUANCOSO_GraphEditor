@@ -167,6 +167,14 @@ public class AppController {
         Map<Integer, Label> integerLabelHashMap = initPseudocodeMap();
         algorithmTraceController = new AlgorithmTraceController(stepDescriptionLabel, stackValueLabel,
                 visitedValueLabel, traversalValueLabel, integerLabelHashMap, pseudocodeScrollPane);
+        algorithmComboBox.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    algorithmTraceController.loadPseudocode(newValue);
+                }
+        );
+        algorithmTraceController.loadPseudocode(
+                algorithmComboBox.getValue()
+        );
 
         root.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
         graphPane.getChildren().addFirst(graphContent);
@@ -398,29 +406,33 @@ public class AppController {
 
     @FXML
     private void handleRunStepByStepButton() {
+        String algorithm = algorithmComboBox.getValue();
+        Vertex sourceVertex = sourceComboBox.getValue();
+        if (sourceVertex == null) return;
+        if ("DFS".equals(algorithm)) {
+            algorithmController.stepByStepDFS(sourceVertex);
+        }
+        else if ("BFS".equals(algorithm)) {
+            algorithmController.stepByStepBFS(sourceVertex);
+        }
+        else {
+            return;
+        }
+        // Reset visualization controls
+        autoPlayTimer.stop();
         isVisualizationRunning = true;
         isVisualizationPaused = false;
         pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
         pauseButton.setDisable(false);
-        updateStatusStepButton();
+        nextStepButton.setDisable(true);
+        prevStepButton.setDisable(true);
 
-        String algorithm = algorithmComboBox.getValue();
-        if ("DFS".equals(algorithm)) {
-            algorithmPanelController.setResultPanel(true);
-            Vertex sourceVertex = sourceComboBox.getValue();
-            if (sourceVertex != null) {
-                // Turn on resultPanel
-                algorithmPanelController.setResultPanel(true);
-                algorithmResultController.updateWorkspaceDivider();
-
-                algorithmController.stepByStepDFS(sourceVertex);
-                algorithmController.resetStep();
-                algorithmResultController.showExecutionTraceTab();
-
-                displayCurrentStep();
-                playNextStepAutomatically();
-            }
-        }
+        algorithmController.resetStep();
+        algorithmResultController.showExecutionTraceTab();
+        algorithmPanelController.setResultPanel(true);
+        algorithmResultController.updateWorkspaceDivider();
+        displayCurrentStep();
+        playNextStepAutomatically();
     }
 
     private void initPauseTimer() {

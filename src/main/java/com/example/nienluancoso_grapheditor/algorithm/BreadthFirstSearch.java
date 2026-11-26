@@ -48,4 +48,8 @@ public class BreadthFirstSearch {
 
         return result;
     }
+
+    public List<AlgorithmStep> executeWithSteps(Graph graph, Vertex start, List<Vertex> resultList) {
+        return null;
+    }
 }

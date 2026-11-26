@@ -16,6 +16,37 @@ public class AlgorithmTraceController {
     private final Map<Integer, Label> indexPseudoMap;
     private final ScrollPane pseudocodeScrollPane;
 
+    // Init Pseudocode for DFS
+    private static final List<String> DFS_PSEUDOCODE = List.of(
+            "Initialize visited = {}, Stack S = empty",
+            "Push start into S",
+            "WHILE S is not empty:",
+            "    Pop vertex u from S",
+            "    IF u has been visited:",
+            "        Skip u",
+            "    Add u to result and mark visited",
+            "    Sort adjacent vertices ascending",
+            "    Iterate adjacent vertices in reverse",
+            "        IF v is not visited:",
+            "            Push v into S",
+            "RETURN result"
+    );
+
+    // Init Pseudocode for BFS
+    private static final List<String> BFS_PSEUDOCODE = List.of(
+            "Initialize visited = {}, Queue Q = empty",
+            "Mark start as visited",
+            "Enqueue start into Q",
+            "WHILE Q is not empty:",
+            "    Dequeue vertex u from Q",
+            "    Add u to traversal result",
+            "    Sort adjacent vertices ascending",
+            "    FOR each neighbor v of u:",
+            "        IF v is not visited:",
+            "            Mark v as visited",
+            "            Enqueue v into Q",
+            "RETURN result"
+    );
 
     public AlgorithmTraceController(
             Label stepDescriptionLabel,
@@ -106,5 +137,26 @@ public class AlgorithmTraceController {
             if (i != list.size() - 1) listItem.append(", ");
         }
         return String.valueOf(listItem);
+    }
+
+    public void loadPseudocode(String algorithmName) {
+        if(algorithmName==null) return;
+        List<String> pseudocode = switch (algorithmName) {
+            case "DFS" -> DFS_PSEUDOCODE;
+            case "BFS" -> BFS_PSEUDOCODE;
+            default -> List.of();
+        };
+        for (int i = 1; i <= indexPseudoMap.size(); i++) {
+            Label label = indexPseudoMap.get(i);
+            if (label == null) continue;
+            boolean hasLine = i <= pseudocode.size();
+            label.setText(
+                    hasLine ? i + ". " + pseudocode.get(i - 1) : ""
+            );
+            label.setVisible(hasLine);
+            label.setManaged(hasLine);
+            label.setStyle("");
+        }
+        pseudocodeScrollPane.setVvalue(0);
     }
 }

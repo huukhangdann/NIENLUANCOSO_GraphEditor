@@ -40,6 +40,14 @@ public class AlgorithmController {
         return resultList;
     }
 
+    public List<Vertex> stepByStepBFS(Vertex start) {
+        List<Vertex> resultList = new ArrayList<>();
+        List<AlgorithmStep> steps =
+                breadthFirstSearch.executeWithSteps(graph, start, resultList);
+        stepManager.setSteps(steps);
+        return resultList;
+    }
+
     public AlgorithmStep getCurrentStep() {return stepManager.getCurrentStep();}
     public boolean hasNextStep(){ return stepManager.hasNext();}
     public boolean hasPreviousStep(){ return stepManager.hasPrevious();}
