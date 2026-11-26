@@ -1,9 +1,6 @@
 package com.example.nienluancoso_grapheditor.controller;
 
-import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
-import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStepManager;
-import com.example.nienluancoso_grapheditor.algorithm.ConnectedComponents;
-import com.example.nienluancoso_grapheditor.algorithm.DepthFirstSearch;
+import com.example.nienluancoso_grapheditor.algorithm.*;
 import com.example.nienluancoso_grapheditor.model.Graph;
 import com.example.nienluancoso_grapheditor.model.Vertex;
 
@@ -14,10 +11,12 @@ public class AlgorithmController {
     private final Graph graph;
     private final ConnectedComponents connectedComponents;
     private final DepthFirstSearch depthFirstSearch;
+    private final BreadthFirstSearch breadthFirstSearch;
     private final AlgorithmStepManager stepManager = new AlgorithmStepManager();
 
     public AlgorithmController(Graph graph){
         this.graph = graph;
+        this.breadthFirstSearch = new BreadthFirstSearch();
         this.connectedComponents = new ConnectedComponents();
         this.depthFirstSearch = new DepthFirstSearch();
     }
@@ -28,6 +27,10 @@ public class AlgorithmController {
 
     public List<Vertex> normalDFS(Vertex start){
         return depthFirstSearch.execute(graph, start);
+    }
+
+    public List<Vertex> normalBFS(Vertex start) {
+        return breadthFirstSearch.execute(graph, start);
     }
 
     public List<Vertex> stepByStepDFS(Vertex start){

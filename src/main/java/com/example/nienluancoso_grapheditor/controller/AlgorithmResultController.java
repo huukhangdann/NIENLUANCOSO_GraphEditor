@@ -6,7 +6,6 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
 
 import java.util.List;
 
@@ -140,7 +139,7 @@ public class AlgorithmResultController {
         }
     }
 
-    public void displayDFSResult(List<Vertex> traversal) {
+    public void displayTraversalResult(List<Vertex> traversal) {
         componentDetailsPane.getChildren().clear();
         VBox traversalContainer = new VBox(10);
         traversalContainer.setAlignment(Pos.TOP_LEFT);

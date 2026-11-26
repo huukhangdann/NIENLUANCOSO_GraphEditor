@@ -4,7 +4,6 @@ import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
 import com.example.nienluancoso_grapheditor.model.Vertex;
 import com.example.nienluancoso_grapheditor.view.*;
 import javafx.animation.PauseTransition;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Group;
 import javafx.scene.control.*;
@@ -13,15 +12,11 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
-import javafx.util.StringConverter;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -372,10 +367,31 @@ public class AppController {
                 algorithmResultController.updateWorkspaceDivider();
 
                 List<Vertex> traversalList = algorithmController.normalDFS(sourceVertex);
-                algorithmResultController.displayDFSResult(traversalList);
-                graphEditorController.highlightDFS(traversalList);
+                algorithmResultController.displayTraversalResult(traversalList);
+                graphEditorController.highlightTraversal(traversalList);
                 algorithmResultController.setTextComponentCountValueLabel(String.valueOf(traversalList.size()));
                 algorithmResultController.showOverviewTab();
+            }
+        }
+        else if ("BFS".equals(algorithm)) {
+            Vertex source = sourceComboBox.getValue();
+
+            if (source != null) {
+                List<Vertex> traversal =
+                        algorithmController.normalBFS(source);
+
+                algorithmResultController.showOverviewTab();
+                algorithmPanelController.setResultPanel(true);
+
+                algorithmResultController.setResultMetricTitle(
+                        "Visited Nodes Count"
+                );
+                algorithmResultController.setTextComponentCountValueLabel(
+                        String.valueOf(traversal.size())
+                );
+
+                algorithmResultController.displayTraversalResult(traversal);
+                graphEditorController.highlightTraversal(traversal);
             }
         }
     }

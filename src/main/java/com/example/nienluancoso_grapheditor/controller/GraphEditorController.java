@@ -342,7 +342,7 @@ public class GraphEditorController {
         }
     }
 
-    public void highlightDFS(List<Vertex> traversal) {
+    public void highlightTraversal(List<Vertex> traversal) {
         clearAlgorithmColors();
         for (Vertex vertex : traversal) {
             VertexView view = vertexVertexViewMap.get(vertex);
