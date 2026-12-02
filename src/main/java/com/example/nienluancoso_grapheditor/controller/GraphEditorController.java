@@ -239,6 +239,7 @@ public class GraphEditorController {
             interactionBlocker.toBack();
             interactionBlocker.block(false);
             interactionBlocker.setVisible(false);
+            onGraphChanged.run();
         });
         weightView.setOnEditingWeight(() -> {
             interactionBlocker.setVisible(true);

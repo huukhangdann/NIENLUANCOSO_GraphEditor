@@ -16,8 +16,6 @@ public class AlgorithmResultController {
     private final FlowPane componentDetailsPane;
     private final SplitPane workspaceSplitPane;
     private final Label resultMetricTitleLabel;
-    private final VBox componentCountPanel;
-    private final ScrollPane componentDetailsScrollPane;
     private final TabPane resultTabPane;
     private final Tab overviewTab;
     private final Tab executionTraceTab;
@@ -42,8 +40,6 @@ public class AlgorithmResultController {
         this.componentCountValueLabel = componentCountValueLabel;
         this.componentDetailsPane = componentDetailsPane;
         this.workspaceSplitPane = workspaceSplitPane;
-        this.componentCountPanel = componentCountPanel;
-        this.componentDetailsScrollPane = componentDetailsScrollPane;
     }
 
     public void initializeView() {

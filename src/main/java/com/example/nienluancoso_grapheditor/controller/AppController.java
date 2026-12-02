@@ -132,6 +132,8 @@ public class AppController {
     private Slider speedSlider;
     @FXML
     private ScrollPane pseudocodeScrollPane;
+    @FXML
+    private Label frontierTitleLabel;
 
 
     private final GraphViewportController graphViewportController = new GraphViewportController();
@@ -170,6 +172,9 @@ public class AppController {
         algorithmComboBox.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     algorithmTraceController.loadPseudocode(newValue);
+                    frontierTitleLabel.setText(
+                            "BFS".equals(newValue) ? "Queue:" : "Stack:"
+                    );
                 }
         );
         algorithmTraceController.loadPseudocode(
@@ -207,6 +212,8 @@ public class AppController {
             algorithmPanelController.setResultPanel(false);
             autoPlayTimer.stop();
             algorithmController.resetStep();
+        setUpAlgorithmButton();
+        pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
     }
 
     private void setUpAlgorithmButton() {
@@ -351,6 +358,7 @@ public class AppController {
     }
 
     public void handleRunButton() {
+
         String algorithm = algorithmComboBox.getValue();
         componentDetailsPanel.setVisible(true);
         if ("Count Component".equals(algorithm)) {
@@ -520,6 +528,8 @@ public class AppController {
     public void deleteSelected() {
         graphEditorController.deleteSelected();
     }
+
+
 
 }
 

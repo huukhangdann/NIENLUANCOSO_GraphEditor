@@ -344,7 +344,7 @@
                                                     <!-- STACK -->
                                                     <HBox id="stackRow" alignment="TOP_LEFT" spacing="12.0">
                                                         <children>
-                                                            <Label id="stackTitle" styleClass="fieldLabel trace-title"  text="Stack:" minWidth="105.0" prefWidth="105.0" />
+                                                            <Label fx:id="frontierTitleLabel" id="stackTitle" styleClass="fieldLabel trace-title"  text="Stack:" minWidth="105.0" prefWidth="105.0" />
                                                             <Label fx:id="stackValueLabel" id="stackValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
                                                         </children>
                                                     </HBox>
