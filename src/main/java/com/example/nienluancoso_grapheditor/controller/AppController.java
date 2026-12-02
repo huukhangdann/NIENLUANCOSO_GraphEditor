@@ -21,7 +21,15 @@ import javafx.scene.layout.VBox;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import com.example.nienluancoso_grapheditor.persistence.GraphJsonService;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.io.IOException;
+import com.example.nienluancoso_grapheditor.persistence.GraphData;
+import com.google.gson.JsonParseException;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.io.IOException;
 public class AppController {
     @FXML
     public NotificationView notificationView;
@@ -146,6 +154,8 @@ public class AppController {
     private AlgorithmResultController algorithmResultController;
     private AlgorithmTraceController algorithmTraceController;
     private PauseTransition autoPlayTimer;
+
+    private final GraphJsonService graphJsonService = new GraphJsonService();
 
     private boolean isVisualizationRunning = false;
     private boolean isVisualizationPaused = false;
@@ -411,6 +421,25 @@ public class AppController {
                 graphEditorController.highlightTraversal(traversal);
             }
         }
+        else if ("Moore Dijkstra".equals(algorithm)) {
+            Vertex source = sourceComboBox.getValue();
+            Vertex target = targetComboBox.getValue();
+            if (source == null || target == null) return;
+            try {
+                DijkstraResult result =
+                        algorithmController.normalDijkstra(source, target);
+                algorithmResultController.showOverviewTab();
+                algorithmResultController.displayDijkstraResult(result);
+                algorithmPanelController.setResultPanel(true);
+                algorithmResultController.updateWorkspaceDivider();
+                graphEditorController.highlightShortestPath(
+                        result.getShortestPath()
+                );
+                algorithmStatusLabel.setText("Algorithm Status: Completed");
+            } catch (IllegalArgumentException | ArithmeticException e) {
+                showNotification(e.getMessage());
+            }
+        }
     }
 
     @FXML
@@ -543,6 +572,56 @@ public class AppController {
         System.out.println("Total Distance: " + result.getTotalDistance());
         System.out.println("Reachable: " + result.isReachable());
     }
+
+
+
+    @FXML
+    private void handleSaveGraph() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Save Graph");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files (*.json)", "*.json"));
+        fileChooser.setInitialFileName("graph.json");
+        File file = fileChooser.showSaveDialog(
+                graphPane.getScene().getWindow()
+        );
+        if (file == null) {
+            return;
+        }
+        try {
+            graphJsonService.exportToJson(
+                    graphEditorController.getGraph(),
+                    file.toPath()
+            );
+            showNotification("Graph saved successfully!");
+        } catch (IOException e) {
+            showNotification(
+                    "Failed to save graph: " + e.getMessage()
+            );
+        }
+    }
+
+
+    @FXML
+    private void handleOpenGraph() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Graph");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("JSON Files (*.json)", "*.json"));
+        File file = fileChooser.showOpenDialog(graphPane.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        try {
+            GraphData data = graphJsonService.importFromJson(file.toPath());
+            graphEditorController.loadGraphData(data);
+            showNotification("Graph opened successfully!");
+        } catch (IOException | JsonParseException
+                 | IllegalArgumentException e) {
+            showNotification("Failed to open graph: " + e.getMessage());
+        }
+    }
+
+
 }
 
 

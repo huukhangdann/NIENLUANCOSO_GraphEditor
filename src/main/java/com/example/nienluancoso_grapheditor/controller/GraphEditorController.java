@@ -4,6 +4,7 @@ import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
 import com.example.nienluancoso_grapheditor.model.Edge;
 import com.example.nienluancoso_grapheditor.model.Graph;
 import com.example.nienluancoso_grapheditor.model.Vertex;
+import com.example.nienluancoso_grapheditor.persistence.GraphData;
 import com.example.nienluancoso_grapheditor.view.*;
 import javafx.geometry.Point2D;
 import javafx.scene.Group;
@@ -305,6 +306,9 @@ public class GraphEditorController {
 
     public void deleteAll() {
         // Xóa giao diện thuật toán cũ
+        if (VertexView.hasSelectedVertex()) {
+            VertexView.getSelectedVertex().onSelect(false);
+        }
         clearAlgorithmColors();
         graphContent.getChildren().clear();
         vertexVertexViewMap.clear();
@@ -323,6 +327,12 @@ public class GraphEditorController {
     private void clearAlgorithmColors() {
         for (VertexView view : getVertexViews()) {
             view.changeColorCircle(Color.WHITE);
+        }
+        for (EdgeView edgeView : edgeEdgeViewMap.values()) {
+            edgeView.setStyle("");
+        }
+        for (WeightView weightView : edgeWeightViewMap.values()) {
+            weightView.highlightWeight(false);
         }
     }
 
@@ -378,10 +388,84 @@ public class GraphEditorController {
             }
     }
 
+    public void highlightShortestPath(List<Vertex> path) {
+        clearAlgorithmColors();
+        for (Vertex vertex : path) {
+            VertexView view = vertexVertexViewMap.get(vertex);
+            if (view != null) {
+                view.changeColorCircle(Color.web("#BBF7D0"));
+            }
+        }
+        for (int i = 0; i < path.size() - 1; i++) {
+            Vertex u = path.get(i);
+            Vertex v = path.get(i + 1);
+            for (Map.Entry<Edge, EdgeView> entry : edgeEdgeViewMap.entrySet()) {
+                Edge edge = entry.getKey();
+                boolean forward = edge.getVertex1() == u && edge.getVertex2() == v;
+                boolean backward = edge.getVertex1() == v && edge.getVertex2() == u;
+                if (forward || backward) {
+                    EdgeView edgeView = entry.getValue();
+                    edgeView.setStyle("-fx-stroke: #22C55E;" + "-fx-stroke-width: 2;");
+                    WeightView weightView = edgeWeightViewMap.get(edge);
+                    if (weightView != null) {
+                        weightView.highlightWeight(true);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
     public void colorizeList(Paint color, List<Vertex> list) {
         for (Vertex e : list) {
             vertexVertexViewMap.get(e).changeColorCircle(color);
         }
     }
+
+    public void loadGraphData(GraphData data) {
+        deleteAll();
+        Map<Integer, Vertex> idVertexMap = new HashMap<>();
+        for (GraphData.VertexData vertexData : data.getVertices()) {
+            Vertex vertex = new Vertex(vertexData.getX(), vertexData.getY());
+            vertex.setId(vertexData.getId());
+            vertex.setLabel(vertexData.getLabel());
+            graph.addImportedVertex(vertex);
+            idVertexMap.put(vertex.getId(), vertex);
+            VertexView vertexView = new VertexView(vertex);
+            vertexVertexViewMap.put(vertex, vertexView);
+            setVertexViewCallback(vertexView);
+            vertexView.handleVertexClicked();
+            vertexView.handleVertexDragged(graphContent);
+            graphContent.getChildren().add(vertexView);
+        }
+        for (GraphData.EdgeData edgeData : data.getEdges()) {
+            Vertex u = idVertexMap.get(edgeData.getSourceId());
+            Vertex v = idVertexMap.get(edgeData.getTargetId());
+            Edge edge = new Edge(u, v);
+            edge.setWeight(edgeData.getWeight());
+            if (!graph.addEdge(edge)) {
+                throw new IllegalStateException(
+                        "Failed to restore graph edge."
+                );
+            }
+            EdgeView edgeView = new EdgeView(vertexVertexViewMap.get(u), vertexVertexViewMap.get(v), edge);
+            setEdgeCallBack(edgeView);
+            edgeEdgeViewMap.put(edge, edgeView);
+            WeightView weightView = new WeightView(edge, edgeView, graphContent);
+            weightView.showImportedWeight(edge.getWeight());
+            edgeWeightViewMap.put(edge, weightView);
+            setWeightViewCallback(weightView);
+            graphContent.getChildren().addAll(edgeView, weightView);
+            edgeView.toBack();
+        }
+
+        interactionBlocker.toBack();
+        interactionBlocker.block(false);
+        interactionBlocker.setVisible(false);
+        onTestTextCanvas(graph.getSize() == 0);
+        onGraphChanged.run();
+    }
+
+
 
 }

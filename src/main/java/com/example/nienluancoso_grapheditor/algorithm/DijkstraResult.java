@@ -13,8 +13,8 @@ public class DijkstraResult {
     private final int totalDistance;
 
     public DijkstraResult(Map<Vertex, Integer> distances, Map<Vertex, Vertex> previous, List<Vertex> shortestPath,int totalDistance) {
-        this.distances = Map.copyOf(distances);
-        this.previous = Map.copyOf(previous);
+        this.distances = Collections.unmodifiableMap(new HashMap<>(distances));
+        this.previous = Collections.unmodifiableMap(new HashMap<>(previous));
         this.shortestPath = List.copyOf(shortestPath);
         this.totalDistance = totalDistance;
     }

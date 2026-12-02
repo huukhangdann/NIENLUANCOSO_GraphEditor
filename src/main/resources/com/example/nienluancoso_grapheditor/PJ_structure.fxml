@@ -71,8 +71,8 @@
                 <ToolBar fx:id="TopToolBar">
                     <items>
                         <Button fx:id="ButtonNew" mnemonicParsing="false" text="New"/>
-                        <Button fx:id="ButtonOpen" mnemonicParsing="false" text="Open"/>
-                        <Button fx:id="ButtonSave" mnemonicParsing="false" text="Save"/>
+                        <Button fx:id="ButtonOpen" mnemonicParsing="false" text="Open" onAction="#handleOpenGraph"/>
+                        <Button fx:id="ButtonSave" mnemonicParsing="false" text="Save" onAction="#handleSaveGraph"/>
                         <Separator orientation="VERTICAL"/>
                         <Button fx:id="ButtonUndo" mnemonicParsing="false" text="Undo"/>
                         <Button fx:id="ButtonRedo" mnemonicParsing="false" text="Redo"/>

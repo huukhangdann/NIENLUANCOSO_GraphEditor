@@ -1,5 +1,6 @@
 package com.example.nienluancoso_grapheditor.controller;
 
+import com.example.nienluancoso_grapheditor.algorithm.DijkstraResult;
 import com.example.nienluancoso_grapheditor.model.Vertex;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -161,6 +162,44 @@ public class AlgorithmResultController {
         }
         traversalContainer.getChildren().setAll(title, sequenceBox);
         componentDetailsPane.getChildren().add(traversalContainer);
+    }
+
+    public void displayDijkstraResult(DijkstraResult result) {
+        componentDetailsPane.getChildren().clear();
+        VBox container = new VBox(10);
+        container.setPadding(new Insets(8));
+        Label title = new Label("Shortest Path");
+        title.getStyleClass().add("DFS-traversal-order");
+        HBox pathBox = new HBox(8);
+        pathBox.setAlignment(Pos.CENTER);
+        if (!result.isReachable()) {
+            pathBox.getChildren().add(new Label("No path found"));
+        } else {
+            List<Vertex> path = result.getShortestPath();
+            for (int i = 0; i < path.size(); i++) {
+                Label vertexLabel = new Label(path.get(i).getLabel());
+                vertexLabel.setMinSize(32, 32);
+                vertexLabel.setAlignment(Pos.CENTER);
+                vertexLabel.getStyleClass().add("DFS-vertex-traversal");
+                pathBox.getChildren().add(vertexLabel);
+                if (i < path.size() - 1) {
+                    Label arrow = new Label("→");
+                    arrow.setStyle(
+                            "-fx-font-size: 14px;" +
+                                    "-fx-text-fill: #71717A;"
+                    );
+                    pathBox.getChildren().add(arrow);
+                }
+            }
+        }
+        container.getChildren().addAll(title, pathBox);
+        componentDetailsPane.getChildren().add(container);
+        setResultMetricTitle("Total Distance");
+        setTextComponentCountValueLabel(
+                result.isReachable()
+                        ? String.valueOf(result.getTotalDistance())
+                        : "∞"
+        );
     }
 
     public void setTextComponentCountValueLabel(String s) {

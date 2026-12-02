@@ -141,4 +141,22 @@ public class Graph {
         }
         return false;
     }
+
+    public void addImportedVertex(Vertex vertex) {
+        if (vertex == null || vertex.getId() <= 0 || vertex.getId() == Integer.MAX_VALUE || vertex.getLabel() == null || usedLabels.contains(vertex.getLabel())) {
+            throw new IllegalArgumentException(
+                    "Invalid or duplicate imported vertex."
+            );
+        }
+        for (Vertex existing : vertexList) {
+            if (existing.getId() == vertex.getId()) {
+                throw new IllegalArgumentException(
+                        "Duplicate imported vertex ID."
+                );
+            }
+        }
+        vertexList.add(vertex);
+        usedLabels.add(vertex.getLabel());
+        nextVertexID = Math.max(nextVertexID, vertex.getId() + 1);
+    }
 }

@@ -7,6 +7,7 @@ import com.example.nienluancoso_grapheditor.model.Vertex;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class AlgorithmController {
     private final Graph graph;
     private final ConnectedComponents connectedComponents;

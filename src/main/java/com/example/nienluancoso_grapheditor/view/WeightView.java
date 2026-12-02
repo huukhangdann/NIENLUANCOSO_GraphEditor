@@ -228,4 +228,19 @@ public class WeightView extends Pane {
     public ObservableList<String> getStyleClassWeighLabel(){
         return weightLabel.getStyleClass();
     }
+
+    public void highlightWeight(boolean highlight) {
+        if (highlight) {
+            weightLabel.setStyle("-fx-text-fill: #16A34A;" + "-fx-font-weight: bold;");
+        } else {
+            weightLabel.setStyle("");
+        }
+    }
+
+    public void showImportedWeight(int weight) {
+        setUpWeightLabel(weight);
+        weightTextField.setText(String.valueOf(weight));
+        weightTextField.setVisible(false);
+        isTyping = false;
+    }
 }
