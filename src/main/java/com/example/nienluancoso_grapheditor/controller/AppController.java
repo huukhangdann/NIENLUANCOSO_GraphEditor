@@ -171,6 +171,10 @@ public class AppController {
                 visitedValueLabel, traversalValueLabel, integerLabelHashMap, pseudocodeScrollPane);
         algorithmComboBox.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
+                    autoPlayTimer.stop();
+                    setUpAlgorithmButton();
+                    pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
+                    algorithmResultController.setResultPanelVisible(false);
                     algorithmTraceController.loadPseudocode(newValue);
                     frontierTitleLabel.setText(
                             "BFS".equals(newValue) ? "Queue:" : "Stack:"
@@ -514,10 +518,14 @@ public class AppController {
         }
         else {
             pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
-            playNextStepAutomatically();
-            updateStatusStepButton();
+
             isVisualizationRunning = true;
             isVisualizationPaused = false;
+
+            nextStepButton.setDisable(true);
+            prevStepButton.setDisable(true);
+
+            playNextStepAutomatically();
         }
     }
 
