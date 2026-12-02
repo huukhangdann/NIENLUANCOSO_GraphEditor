@@ -1,6 +1,7 @@
 package com.example.nienluancoso_grapheditor.controller;
 
 import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
+import com.example.nienluancoso_grapheditor.algorithm.DijkstraResult;
 import com.example.nienluancoso_grapheditor.model.Vertex;
 import com.example.nienluancoso_grapheditor.view.*;
 import javafx.animation.PauseTransition;
@@ -271,14 +272,7 @@ public class AppController {
     }
 
     private void setupButtonIcons() {
-        // =========================
-        // 2. Thanh điều hướng bên trái
-        // =========================
         featurePaneLabel.setGraphic(createIcon(Feather.LAYERS, 16));
-
-        // =========================
-        // 4. Các nút điều khiển thuật toán
-        // =========================
         runStepByStepButton.setGraphic(createIcon(Feather.ACTIVITY, 16));
         runButton.setGraphic(createIcon(Feather.PLAY, 16));
         resetButton.setGraphic(createIcon(Feather.ROTATE_CCW, 16));
@@ -286,7 +280,6 @@ public class AppController {
         pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
         nextStepButton.setGraphic(createIcon(Feather.SKIP_FORWARD, 16));
 
-        // Trạng thái thuật toán
         algorithmStatusLabel.setGraphic(createIcon(Feather.ACTIVITY, 14));
 
         zoomOutButton.setGraphic(createIcon(Feather.ZOOM_OUT, 16));
@@ -362,7 +355,11 @@ public class AppController {
     }
 
     public void handleRunButton() {
-
+        if (autoPlayTimer != null) {
+            autoPlayTimer.stop();
+        }
+        setUpAlgorithmButton();
+        pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
         String algorithm = algorithmComboBox.getValue();
         componentDetailsPanel.setVisible(true);
         if ("Count Component".equals(algorithm)) {
@@ -537,8 +534,15 @@ public class AppController {
         graphEditorController.deleteSelected();
     }
 
-
-
+    @FXML
+    public void test(){
+        Vertex source = sourceComboBox.getValue();
+        Vertex target = targetComboBox.getValue();
+        DijkstraResult result = algorithmController.normalDijkstra(source, target);
+        System.out.println("Shortest Path: " + result.getShortestPath());
+        System.out.println("Total Distance: " + result.getTotalDistance());
+        System.out.println("Reachable: " + result.isReachable());
+    }
 }
 
 

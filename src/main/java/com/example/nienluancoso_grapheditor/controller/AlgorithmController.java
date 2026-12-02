@@ -13,9 +13,11 @@ public class AlgorithmController {
     private final DepthFirstSearch depthFirstSearch;
     private final BreadthFirstSearch breadthFirstSearch;
     private final AlgorithmStepManager stepManager = new AlgorithmStepManager();
+    private final Mooredijkstra mooredijkstra;
 
     public AlgorithmController(Graph graph){
         this.graph = graph;
+        this.mooredijkstra = new Mooredijkstra();
         this.breadthFirstSearch = new BreadthFirstSearch();
         this.connectedComponents = new ConnectedComponents();
         this.depthFirstSearch = new DepthFirstSearch();
@@ -46,6 +48,13 @@ public class AlgorithmController {
                 breadthFirstSearch.executeWithSteps(graph, start, resultList);
         stepManager.setSteps(steps);
         return resultList;
+    }
+
+    public DijkstraResult normalDijkstra(
+            Vertex source,
+            Vertex target
+    ) {
+        return mooredijkstra.execute(graph, source, target);
     }
 
     public AlgorithmStep getCurrentStep() {return stepManager.getCurrentStep();}

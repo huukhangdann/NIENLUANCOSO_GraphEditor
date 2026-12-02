@@ -48,7 +48,7 @@
                         </Menu>
                         <Menu fx:id="MenuBarEdit" mnemonicParsing="false" text="Edit">
                             <items>
-                                <MenuItem fx:id="MenuItemUndo" mnemonicParsing="false" text="Undo"/>
+                                <MenuItem fx:id="MenuItemUndo" mnemonicParsing="false" text="Undo" onAction="#test"/>
                                 <MenuItem fx:id="MenuItemRedo" mnemonicParsing="false" text="Redo"/>
                                 <MenuItem fx:id="MenuItemDelete" mnemonicParsing="false" text="Delete"/>
                                 <MenuItem fx:id="MenuItemClearGraph" mnemonicParsing="false" text="Clear Graph"/>
