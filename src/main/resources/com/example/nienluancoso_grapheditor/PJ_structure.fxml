@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import java.lang.String?>
 <?import javafx.collections.FXCollections?>
 <?import javafx.geometry.Insets?>
@@ -29,7 +28,7 @@
 
 <?import com.example.nienluancoso_grapheditor.view.NotificationView?>
 
-<BorderPane fx:id="root" prefHeight="700.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/26"
+<BorderPane fx:id="root" prefHeight="700.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/25"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.nienluancoso_grapheditor.controller.AppController">
     <top>
@@ -70,11 +69,11 @@
                 </MenuBar>
                 <ToolBar fx:id="TopToolBar">
                     <items>
-                        <Button fx:id="ButtonNew" mnemonicParsing="false" text="New"/>
                         <Button fx:id="ButtonOpen" mnemonicParsing="false" text="Open" onAction="#handleOpenGraph"/>
                         <Button fx:id="ButtonSave" mnemonicParsing="false" text="Save" onAction="#handleSaveGraph"/>
+                        <Button fx:id="ButtonSaveTXT" mnemonicParsing="false" text="New"/>
                         <Separator orientation="VERTICAL"/>
-                        <Button fx:id="ButtonUndo" mnemonicParsing="false" text="Undo"/>
+                        <Button fx:id="ButtonExport" mnemonicParsing="false" text="Export PNG" onAction="#handleExportPNG"/>
                         <Button fx:id="ButtonRedo" mnemonicParsing="false" text="Redo"/>
                         <Separator orientation="VERTICAL"/>
                         <Button fx:id="ButtonDelete" mnemonicParsing="false" onAction="#deleteSelected" text="Delete"/>
@@ -219,7 +218,21 @@
                                 </VBox>
                             </children>
                         </VBox>
-                        <VBox fx:id="graphPanel" mouseTransparent="true" visible="false"/>
+
+                        <VBox fx:id="graphPanel" visible="false" managed="false" spacing="12.0">
+                            <children>
+                                <Label text="Graph Text Editor" styleClass="fieldLabel"/>
+                                <Label text="First line: n m. Next lines: u v [weight]" wrapText="true"/>
+                                <TextArea fx:id="graphTextArea" prefRowCount="12" wrapText="false" promptText="4 4&#10;1 2 5&#10;2 3 3&#10;3 4 7&#10;4 1 2" VBox.vgrow="ALWAYS"/>
+                                <Button text="Apply to Graph" maxWidth="Infinity" onAction="#handleApplyGraphText"/>
+                                <HBox spacing="8.0">
+                                    <children>
+                                        <Button text="Open TXT" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#handleOpenTXT"/>
+                                        <Button text="Save TXT" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#handleSaveTXT"/>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
                         <VBox fx:id="exercisePanel" mouseTransparent="true" visible="false"/>
                     </children>
                 </StackPane>

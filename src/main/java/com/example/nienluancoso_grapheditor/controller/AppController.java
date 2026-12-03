@@ -29,7 +29,15 @@ import com.example.nienluancoso_grapheditor.persistence.GraphData;
 import com.google.gson.JsonParseException;
 import javafx.stage.FileChooser;
 import java.io.File;
-import java.io.IOException;
+import java.io.IOException;import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
+
+import javax.imageio.ImageIO;import com.example.nienluancoso_grapheditor.persistence.GraphTextService;
+import javafx.scene.control.TextArea;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 public class AppController {
     @FXML
     public NotificationView notificationView;
@@ -143,8 +151,11 @@ public class AppController {
     private ScrollPane pseudocodeScrollPane;
     @FXML
     private Label frontierTitleLabel;
+    @FXML
+    private TextArea graphTextArea;
 
 
+    private final GraphTextService graphTextService = new GraphTextService();
     private final GraphViewportController graphViewportController = new GraphViewportController();
     private GraphEditorController graphEditorController;
     private AlgorithmController algorithmController;
@@ -325,6 +336,14 @@ public class AppController {
                 exercisePanel,
                 selectedToggle == exerciseButtonNav
         );
+
+        if (selectedToggle == graphButtonNav) {
+            graphTextArea.setText(
+                    graphTextService.toText(
+                            graphEditorController.getGraph()
+                    )
+            );
+        }
     }
 
     private void setPanelVisible(VBox panel, boolean visible) {
@@ -622,6 +641,92 @@ public class AppController {
     }
 
 
+    @FXML
+    private void handleExportPNG() {
+        if (graphEditorController.getGraph().getSize() == 0) {
+            showNotification("Graph is empty!");
+            return;
+        }
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export Graph as PNG");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("PNG Image (*.png)", "*.png"));
+        fileChooser.setInitialFileName("graph.png");
+        File file = fileChooser.showSaveDialog(graphPane.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        try {
+            SnapshotParameters parameters = new SnapshotParameters();
+            parameters.setFill(Color.WHITE);
+            WritableImage image = graphContent.snapshot(parameters, null);
+            var bufferedImage = SwingFXUtils.fromFXImage(image, null);
+            boolean success = ImageIO.write(bufferedImage, "png", file);
+            if (!success) {
+                throw new IOException("PNG writer is unavailable.");
+            }
+            showNotification("Graph exported successfully!");
+        } catch (IOException | IllegalArgumentException e) {
+            showNotification("Failed to export PNG: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleApplyGraphText() {
+        try {
+            GraphData data = graphTextService.parse(graphTextArea.getText(), graphPane.getWidth(), graphPane.getHeight());
+            graphEditorController.loadGraphData(data);
+            showNotification("Graph updated successfully!");
+        } catch (IllegalArgumentException e) {
+            showNotification(
+                    "Invalid graph text: " + e.getMessage()
+            );
+        }
+    }
+
+
+    @FXML
+    private void handleOpenTXT() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Open Graph TXT");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
+        File file = chooser.showOpenDialog(graphPane.getScene().getWindow());
+        if (file == null) return;
+        try {
+            String text = Files.readString(
+                    file.toPath(),
+                    StandardCharsets.UTF_8
+            );
+            GraphData data = graphTextService.parse(text,graphPane.getWidth(),graphPane.getHeight());
+            graphEditorController.loadGraphData(data);
+            graphTextArea.setText(text);
+            showNotification("TXT imported successfully!");
+        } catch (IOException | IllegalArgumentException e) {
+            showNotification(
+                    "Failed to import TXT: " + e.getMessage()
+            );
+        }
+    }
+
+
+    @FXML
+    private void handleSaveTXT() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Export Graph TXT");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
+        chooser.setInitialFileName("graph.txt");
+        File file = chooser.showSaveDialog(graphPane.getScene().getWindow());
+        if (file == null) return;
+        try {
+            String text = graphTextService.toText(graphEditorController.getGraph());
+            Files.writeString(file.toPath(), text, StandardCharsets.UTF_8);
+            showNotification("TXT exported successfully!");
+        } catch (IOException e) {
+            showNotification(
+                    "Failed to export TXT: " + e.getMessage()
+            );
+        }
+    }
 }
 
 

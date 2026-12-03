@@ -466,6 +466,4 @@ public class GraphEditorController {
         onGraphChanged.run();
     }
 
-
-
 }
