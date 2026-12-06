@@ -25,6 +25,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.control.TextArea?>
 
 <?import com.example.nienluancoso_grapheditor.view.NotificationView?>
 
@@ -222,7 +223,11 @@
                         <VBox fx:id="graphPanel" visible="false" managed="false" spacing="12.0">
                             <children>
                                 <Label text="Graph Text Editor" styleClass="fieldLabel"/>
-                                <Label text="First line: n m. Next lines: u v [weight]" wrapText="true"/>
+                                <Label text="Enter the number of vertices and edges on the first line. Each following line defines an edge."
+                                       wrapText="true"/>
+                                <Label text="Format: n m → u v [weight]" wrapText="true" styleClass="fieldLabel"/>
+                                <Label text="Vertex IDs: 1 to n | Default weight: 1"
+                                       wrapText="true"/>
                                 <TextArea fx:id="graphTextArea" prefRowCount="12" wrapText="false" promptText="4 4&#10;1 2 5&#10;2 3 3&#10;3 4 7&#10;4 1 2" VBox.vgrow="ALWAYS"/>
                                 <Button text="Apply to Graph" maxWidth="Infinity" onAction="#handleApplyGraphText"/>
                                 <HBox spacing="8.0">

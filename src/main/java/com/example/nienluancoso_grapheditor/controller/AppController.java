@@ -6,18 +6,26 @@ import com.example.nienluancoso_grapheditor.model.Vertex;
 import com.example.nienluancoso_grapheditor.view.*;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.input.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.transform.Transform;
 import javafx.util.Duration;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -649,25 +657,49 @@ public class AppController {
         }
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Export Graph as PNG");
-        fileChooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("PNG Image (*.png)", "*.png"));
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PNG Image (*.png)", "*.png"));
         fileChooser.setInitialFileName("graph.png");
         File file = fileChooser.showSaveDialog(graphPane.getScene().getWindow());
         if (file == null) {
             return;
         }
+
         try {
+            double exportScale = 3.0;
+            int padding = 60;
             SnapshotParameters parameters = new SnapshotParameters();
             parameters.setFill(Color.WHITE);
+            parameters.setTransform(Transform.scale(exportScale, exportScale));
+
             WritableImage image = graphContent.snapshot(parameters, null);
-            var bufferedImage = SwingFXUtils.fromFXImage(image, null);
-            boolean success = ImageIO.write(bufferedImage, "png", file);
+            BufferedImage graphImage = SwingFXUtils.fromFXImage(image, null);
+            int paddingPixels = (int) Math.ceil(padding * exportScale);
+
+            int width = graphImage.getWidth() + paddingPixels * 2;
+            int height = graphImage.getHeight() + paddingPixels * 2;
+
+            BufferedImage finalImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+
+            Graphics2D graphics = finalImage.createGraphics();
+            try {
+                graphics.setColor(java.awt.Color.WHITE);
+                graphics.fillRect(0, 0, width, height);
+
+                graphics.drawImage(graphImage, paddingPixels, paddingPixels, null);
+            } finally {
+                graphics.dispose();
+            }
+            boolean success = ImageIO.write(
+                    finalImage, "png", file
+            );
             if (!success) {
                 throw new IOException("PNG writer is unavailable.");
             }
             showNotification("Graph exported successfully!");
         } catch (IOException | IllegalArgumentException e) {
-            showNotification("Failed to export PNG: " + e.getMessage());
+            showNotification(
+                    "Failed to export PNG: " + e.getMessage()
+            );
         }
     }
 
