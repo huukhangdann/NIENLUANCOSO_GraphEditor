@@ -13,7 +13,10 @@ public class AlgorithmController {
     private final ConnectedComponents connectedComponents;
     private final DepthFirstSearch depthFirstSearch;
     private final BreadthFirstSearch breadthFirstSearch;
-    private final AlgorithmStepManager stepManager = new AlgorithmStepManager();
+    private final AlgorithmStepManager<AlgorithmStep> stepManager =
+            new AlgorithmStepManager<>();
+    private final AlgorithmStepManager<DijkstraStep> dijkstraStepManager =
+            new AlgorithmStepManager<>();
     private final Mooredijkstra mooredijkstra;
 
     public AlgorithmController(Graph graph){
@@ -67,4 +70,28 @@ public class AlgorithmController {
     public int getCurrentStepIndex(){return stepManager.getCurrentStepIndex();}
     public int getTotalSteps() {return stepManager.getTotalSteps();}
 
+    public DijkstraStep getCurrentDijkstraStep() {
+        return dijkstraStepManager.getCurrentStep();
+    }
+    public boolean hasNextDijkstraStep() {
+        return dijkstraStepManager.hasNext();
+    }
+    public boolean hasPreviousDijkstraStep() {
+        return dijkstraStepManager.hasPrevious();
+    }
+    public boolean nextDijkstraStep() {
+        return dijkstraStepManager.next();
+    }
+    public boolean previousDijkstraStep() {
+        return dijkstraStepManager.previous();
+    }
+    public void resetDijkstraStep() {
+        dijkstraStepManager.reset();
+    }
+    public int getDijkstraCurrentStepIndex() {
+        return dijkstraStepManager.getCurrentStepIndex();
+    }
+    public int getDijkstraTotalSteps() {
+        return dijkstraStepManager.getTotalSteps();
+    }
 }

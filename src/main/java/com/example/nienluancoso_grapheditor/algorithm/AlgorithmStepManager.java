@@ -1,10 +1,10 @@
 package com.example.nienluancoso_grapheditor.algorithm;
-
 import java.util.ArrayList;
 import java.util.List;
 
-public class AlgorithmStepManager {
-    private List<AlgorithmStep> steps;
+public class AlgorithmStepManager<T> {
+
+    private List<T> steps;
     private int currentStepIndex;
 
     public AlgorithmStepManager() {
@@ -12,7 +12,7 @@ public class AlgorithmStepManager {
         currentStepIndex = -1;
     }
 
-    public void setSteps(List<AlgorithmStep> steps) {
+    public void setSteps(List<T> steps) {
         this.steps = List.copyOf(steps);
         reset();
     }
@@ -25,34 +25,38 @@ public class AlgorithmStepManager {
         return currentStepIndex;
     }
 
-    public int getTotalSteps(){
+    public int getTotalSteps() {
         return steps.size();
     }
 
-    public AlgorithmStep getCurrentStep() {
-        if (currentStepIndex != -1)
-            return steps.get(currentStepIndex);
-        else return null;
+    public T getCurrentStep() {
+        if (currentStepIndex == -1) {
+            return null;
+        }
+        return steps.get(currentStepIndex);
     }
 
     public boolean hasNext() {
-        return !steps.isEmpty() && (currentStepIndex) <= (steps.size() - 2);
+        return !steps.isEmpty()
+                && currentStepIndex < steps.size() - 1;
     }
 
     public boolean hasPrevious() {
-        return !steps.isEmpty() && currentStepIndex >= 1;
+        return !steps.isEmpty()
+                && currentStepIndex >= 1;
     }
 
-    public boolean next(){
-        if(!hasNext()) return false;
+    public boolean next() {
+        if (!hasNext()) return false;
+
         currentStepIndex++;
         return true;
     }
 
-    public boolean previous(){
-        if(!hasPrevious()) return false;
+    public boolean previous() {
+        if (!hasPrevious()) return false;
+
         currentStepIndex--;
         return true;
     }
 }
-
