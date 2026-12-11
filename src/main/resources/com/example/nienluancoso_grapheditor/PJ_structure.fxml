@@ -389,13 +389,13 @@
                                                     </VBox>
 
                                                     <!-- DIJKSTRA EXECUTION TRACE -->
-                                                    <VBox fx:id="dijkstraTraceBox" spacing="6.0" visible="false" managed="false">
+                                                    <VBox fx:id="dijkstraTraceBox" spacing="4.0" minHeight="0.0" visible="false" managed="false" VBox.vgrow="ALWAYS">
                                                         <children>
                                                             <Label text="Distance Table" styleClass="fieldLabel"/>
                                                             <!-- Fixed table header -->
                                                             <GridPane fx:id="dijkstraHeaderGrid" hgap="8.0" maxWidth="Infinity"/>
                                                             <!-- Scrollable table body -->
-                                                            <ScrollPane fx:id="dijkstraTableScrollPane" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" prefHeight="150.0" minHeight="100.0" maxHeight="150.0">
+                                                            <ScrollPane fx:id="dijkstraTableScrollPane" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" minHeight="0.0" prefHeight="120.0" VBox.vgrow="ALWAYS">
                                                                 <content>
                                                                     <GridPane fx:id="dijkstraDistanceGrid" hgap="8.0" vgap="4.0" maxWidth="Infinity"/>
                                                                 </content>

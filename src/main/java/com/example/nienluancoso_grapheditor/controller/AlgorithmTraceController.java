@@ -96,6 +96,7 @@ public class AlgorithmTraceController {
         this.dijkstraDistanceGrid = dijkstraDistanceGrid;
         this.dijkstraHeaderGrid = dijkstraHeaderGrid;
         this.dijkstraTableScrollPane = dijkstraTableScrollPane;
+        initializeDijkstraHeader();
     }
 
     public void displayStep(AlgorithmStep step) {
