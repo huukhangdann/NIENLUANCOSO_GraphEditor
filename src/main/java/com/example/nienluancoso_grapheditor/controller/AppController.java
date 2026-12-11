@@ -167,13 +167,11 @@ public class AppController {
     @FXML
     private VBox dijkstraTraceBox;
     @FXML
-    private Label dijkstraCurrentLabel;
-    @FXML
-    private Label dijkstraNeighborLabel;
-    @FXML
-    private Label dijkstraSettledLabel;
-    @FXML
     private GridPane dijkstraDistanceGrid;
+    @FXML
+    private ScrollPane dijkstraTableScrollPane;
+    @FXML
+    private GridPane dijkstraHeaderGrid;
 
 
     private final GraphTextService graphTextService = new GraphTextService();
@@ -212,7 +210,7 @@ public class AppController {
         Map<Integer, Label> integerLabelHashMap = initPseudocodeMap();
         algorithmTraceController = new AlgorithmTraceController(stepDescriptionLabel, stackValueLabel,
                 visitedValueLabel, traversalValueLabel, integerLabelHashMap, pseudocodeScrollPane,
-                dijkstraCurrentLabel, dijkstraNeighborLabel, dijkstraSettledLabel, dijkstraDistanceGrid);
+                dijkstraDistanceGrid, dijkstraHeaderGrid, dijkstraTableScrollPane);
         algorithmComboBox.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     autoPlayTimer.stop();
@@ -577,9 +575,10 @@ public class AppController {
     private void playNextStepAutomatically() {
         if (!hasNextVisualizationStep()) {
             autoPlayTimer.stop();
+            isVisualizationRunning = false;
+            isVisualizationPaused = true;
             pauseButton.setDisable(true);
             updateStatusStepButton();
-            isVisualizationRunning = false;
             algorithmStatusLabel.setText("Algorithm Status: Completed");
             return;
         }
@@ -610,25 +609,21 @@ public class AppController {
 
     @FXML
     private void handlePauseButton() {
-        if(!isVisualizationPaused) {
-            updateStatusStepButton();
-            pauseButton.setGraphic(createIcon(Feather.PLAY, 16));
+        if (!isVisualizationPaused) {
+            autoPlayTimer.stop();
             isVisualizationRunning = false;
             isVisualizationPaused = true;
-            autoPlayTimer.stop();
-        }
-        else {
-            pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
-
+            pauseButton.setGraphic(createIcon(Feather.PLAY, 16));
+            updateStatusStepButton();
+        } else {
             isVisualizationRunning = true;
             isVisualizationPaused = false;
-
-            nextStepButton.setDisable(true);
-            prevStepButton.setDisable(true);
-
+            pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
+            updateStatusStepButton();
             playNextStepAutomatically();
         }
     }
+
 
     public void deleteAll() {
         graphEditorController.deleteAll();

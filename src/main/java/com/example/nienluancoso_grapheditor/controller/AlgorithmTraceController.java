@@ -17,6 +17,7 @@ import javafx.geometry.Pos;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.stream.Collectors;
+import javafx.application.Platform;
 
 public class AlgorithmTraceController {
     private final Label stepDescriptionLabel;
@@ -25,11 +26,9 @@ public class AlgorithmTraceController {
     private final Label traversalValueLabel;
     private final Map<Integer, Label> indexPseudoMap;
     private final ScrollPane pseudocodeScrollPane;
-    private final Label dijkstraCurrentLabel;
-    private final Label dijkstraNeighborLabel;
-    private final Label dijkstraSettledLabel;
     private final GridPane dijkstraDistanceGrid;
-
+    private final GridPane dijkstraHeaderGrid;
+    private final ScrollPane dijkstraTableScrollPane;
     // Init Pseudocode for DFS
     private static final List<String> DFS_PSEUDOCODE = List.of(
             "Initialize visited = {}, Stack S = empty",
@@ -86,10 +85,7 @@ public class AlgorithmTraceController {
             Label traversalValueLabel,
             Map<Integer, Label> indexPseudoMap,
             ScrollPane pseudocodeScrollPane,
-            Label dijkstraCurrentLabel,
-            Label dijkstraNeighborLabel,
-            Label dijkstraSettledLabel,
-            GridPane dijkstraDistanceGrid
+            GridPane dijkstraDistanceGrid, GridPane dijkstraHeaderGrid, ScrollPane dijkstraTableScrollPane
     ) {
         this.stepDescriptionLabel = stepDescriptionLabel;
         this.stackValueLabel = stackValueLabel;
@@ -97,10 +93,9 @@ public class AlgorithmTraceController {
         this.traversalValueLabel = traversalValueLabel;
         this.indexPseudoMap = indexPseudoMap;
         this.pseudocodeScrollPane = pseudocodeScrollPane;
-        this.dijkstraCurrentLabel = dijkstraCurrentLabel;
-        this.dijkstraNeighborLabel = dijkstraNeighborLabel;
-        this.dijkstraSettledLabel = dijkstraSettledLabel;
         this.dijkstraDistanceGrid = dijkstraDistanceGrid;
+        this.dijkstraHeaderGrid = dijkstraHeaderGrid;
+        this.dijkstraTableScrollPane = dijkstraTableScrollPane;
     }
 
     public void displayStep(AlgorithmStep step) {
@@ -204,73 +199,100 @@ public class AlgorithmTraceController {
     public void displayDijkstraStep(DijkstraStep step) {
         if (step == null) return;
         stepDescriptionLabel.setText(step.getDescription());
-        dijkstraCurrentLabel.setText(
-                step.getCurrentVertex() == null ? "-" : step.getCurrentVertex().getLabel()
-        );
-         dijkstraNeighborLabel.setText(step.getCurrentNeighbor() == null ? "-" : step.getCurrentNeighbor().getLabel());
-        String settledText = step.getSettledVertices().stream().map(Vertex::getLabel).sorted().collect(Collectors.joining(", "));
-        dijkstraSettledLabel.setText(
-                settledText.isEmpty() ? "Empty" : settledText);
         updateDijkstraDistanceTable(step);
         highlightPseudocode(step.getLineNumber());
     }
 
 
+
     private void updateDijkstraDistanceTable(DijkstraStep step) {
         dijkstraDistanceGrid.getChildren().clear();
-        dijkstraDistanceGrid.getColumnConstraints().clear();
-        double[] widths = {30, 35, 35};
-        for (double width : widths) {
-            ColumnConstraints column = new ColumnConstraints();
-            column.setPercentWidth(width);
-            dijkstraDistanceGrid.getColumnConstraints().add(column);
-        }
-        addDistanceCell("Vertex", 0, 0, true, false);
-        addDistanceCell("Distance", 1, 0, true, false);
-        addDistanceCell("Previous", 2, 0, true, false);
-        List<Vertex> vertices = new ArrayList<>(
-                step.getDistances().keySet()
-        );
-        vertices.sort(
-                Comparator.comparing(Vertex::getLabel)
-        );
-        int row = 1;
+        configureDistanceColumns(dijkstraDistanceGrid);
+        List<Vertex> vertices = new ArrayList<>(step.getDistances().keySet());
+        vertices.sort(Comparator.comparing(Vertex::getLabel));
+
+        // Highlight neighbor first, otherwise current vertex
+        Vertex focusedVertex = step.getCurrentNeighbor() != null
+                ? step.getCurrentNeighbor()
+                : step.getCurrentVertex();
+
+        Label focusedRow = null;
+        int row = 0;
         for (Vertex vertex : vertices) {
             int distance = step.getDistances().get(vertex);
             Vertex previous = step.getPrevious().get(vertex);
-            boolean highlight =
-                    vertex == step.getCurrentNeighbor();
-            addDistanceCell(
-                    vertex.getLabel(),
-                    0, row, false, highlight
-            );
-            addDistanceCell(
-                    distance == Integer.MAX_VALUE
-                            ? "∞"
-                            : String.valueOf(distance),
-                    1, row, false, highlight
-            );
-            addDistanceCell(
-                    previous == null
-                            ? "-"
-                            : previous.getLabel(),
-                    2, row, false, highlight
-            );
+            boolean highlight = vertex == focusedVertex;
+            Label vertexCell = addDistanceCell(dijkstraDistanceGrid, vertex.getLabel(),0, row, false, highlight);
+            addDistanceCell(dijkstraDistanceGrid, distance == Integer.MAX_VALUE ? "∞" : String.valueOf(distance),
+                    1, row, false, highlight);
+            addDistanceCell(dijkstraDistanceGrid, previous == null ? "-" : previous.getLabel(), 2, row, false, highlight);
+            if (highlight) { focusedRow = vertexCell;
+            }
             row++;
+        }
+        if (focusedRow != null) {
+            scrollToDistanceRow(focusedRow);
         }
     }
 
-    private void addDistanceCell(String value, int column, int row, boolean header, boolean highlight ) {
+
+
+    private Label addDistanceCell(GridPane grid, String value, int column, int row, boolean header, boolean highlight ) {
         Label label = new Label(value);
         label.setMaxWidth(Double.MAX_VALUE);
         label.setAlignment(Pos.CENTER_LEFT);
         label.setMinHeight(25);
         label.getStyleClass().add(
-                header ? "distance-table-header" : "distance-table-cell"
-        );
+                header ? "distance-table-header" : "distance-table-cell");
         if (highlight) {
             label.getStyleClass().add("distance-table-highlight");
         }
-        dijkstraDistanceGrid.add(label, column, row);
+        grid.add(label, column, row);
+        return label;
     }
+
+
+
+    private void initializeDijkstraHeader() {
+        dijkstraHeaderGrid.getChildren().clear();
+        configureDistanceColumns(dijkstraHeaderGrid);
+        addDistanceCell(dijkstraHeaderGrid, "Vertex", 0, 0, true, false );
+        addDistanceCell(dijkstraHeaderGrid, "Distance", 1, 0, true, false);
+        addDistanceCell(dijkstraHeaderGrid, "Previous", 2, 0, true, false);
+    }
+
+    private void configureDistanceColumns(GridPane grid) {
+        grid.getColumnConstraints().clear();
+
+        for (double percent : new double[]{30, 35, 35}) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(percent);
+            grid.getColumnConstraints().add(column);
+        }
+    }
+
+
+    private void scrollToDistanceRow(Label targetRow) {
+        if (targetRow == null) return;
+        Platform.runLater(() -> {
+            dijkstraTableScrollPane.applyCss();
+            dijkstraTableScrollPane.layout();
+            dijkstraDistanceGrid.applyCss();
+            dijkstraDistanceGrid.layout();
+            double contentHeight = dijkstraDistanceGrid.getBoundsInLocal().getHeight();
+            double viewportHeight = dijkstraTableScrollPane.getViewportBounds().getHeight();
+            double maxScroll = contentHeight - viewportHeight;
+            if (maxScroll <= 0) {
+                dijkstraTableScrollPane.setVvalue(0);
+                return;
+            }
+
+            double rowCenterY = targetRow.getBoundsInParent().getMinY() + targetRow.getBoundsInParent().getHeight() / 2;
+            double targetY = rowCenterY - viewportHeight / 2;
+            double scrollValue = Math.clamp(targetY / maxScroll, 0, 1);
+            dijkstraTableScrollPane.setVvalue(scrollValue);
+        });
+    }
+
+
 }

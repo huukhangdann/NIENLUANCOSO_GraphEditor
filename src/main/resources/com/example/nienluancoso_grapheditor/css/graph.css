@@ -143,3 +143,7 @@
     -fx-text-fill: #15803d;
     -fx-font-weight: bold;
 }
+
+#dijkstraHeaderGrid {
+    -fx-padding: 0 14 0 0;
+}

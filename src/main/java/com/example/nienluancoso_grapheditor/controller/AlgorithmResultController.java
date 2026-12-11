@@ -85,7 +85,7 @@ public class AlgorithmResultController {
         if (overviewTab.isSelected()) {
             workspaceSplitPane.setDividerPositions(0.75);
         } else if (executionTraceTab.isSelected()) {
-            workspaceSplitPane.setDividerPositions(0.63);
+            workspaceSplitPane.setDividerPositions(0.65);
         }
     }
 
