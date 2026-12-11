@@ -20,7 +20,7 @@ import javafx.scene.shape.Line;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
+import java.util.function.Consumer;import com.example.nienluancoso_grapheditor.algorithm.DijkstraStep;
 
 public class GraphEditorController {
     private final Pane graphPane;
@@ -337,6 +337,7 @@ public class GraphEditorController {
     }
 
     public void highlightComponents(List<List<Vertex>> components) {
+        clearAlgorithmColors();
         for (int i = 0; i < components.size(); i++) {
             List<Vertex> component = components.get(i);
             double hue = (i * 137.508) % 360;
@@ -387,6 +388,51 @@ public class GraphEditorController {
                 vertexVertexViewMap.get(currentVertex).changeColorCircle(Color.web("#BBF7D0"));
             }
     }
+
+
+    public void highlightDijkstraStep(DijkstraStep step) {
+        if (step == null) return;
+        clearAlgorithmColors();
+        if (step.getLineNumber() == 12) {
+            highlightShortestPath(step.getShortestPath());
+            return;
+        }
+
+        for (Vertex vertex : step.getSettledVertices()) {
+            VertexView view = vertexVertexViewMap.get(vertex);
+            if (view != null) {
+                view.changeColorCircle(Color.web("#BBF7D0"));
+            }
+        }
+
+        Vertex current = step.getCurrentVertex();
+
+        if (current != null) {
+            VertexView view = vertexVertexViewMap.get(current);
+            if (view != null) {
+                view.changeColorCircle(Color.web("#BFDBFE"));
+            }
+        }
+
+        Vertex neighbor = step.getCurrentNeighbor();
+        if (neighbor != null) {
+            VertexView view = vertexVertexViewMap.get(neighbor);
+            if (view != null) {
+                view.changeColorCircle(Color.web("#F3E7C6"));
+            }
+        }
+
+        Edge edge = step.getCurrentEdge();
+
+        if (edge != null) {
+            EdgeView edgeView = edgeEdgeViewMap.get(edge);
+            if (edgeView != null) {
+                edgeView.setStyle("-fx-stroke: #3B82F6;" + "-fx-stroke-width: 3;"
+                );
+            }
+        }
+    }
+
 
     public void highlightShortestPath(List<Vertex> path) {
         clearAlgorithmColors();

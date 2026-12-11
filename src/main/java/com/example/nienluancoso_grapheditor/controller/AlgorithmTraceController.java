@@ -242,7 +242,12 @@ public class AlgorithmTraceController {
         Label label = new Label(value);
         label.setMaxWidth(Double.MAX_VALUE);
         label.setAlignment(Pos.CENTER_LEFT);
-        label.setMinHeight(25);
+        if (header) {
+            label.setMinHeight(36);
+            label.setPrefHeight(36);
+        } else {
+            label.setMinHeight(25);
+        }
         label.getStyleClass().add(
                 header ? "distance-table-header" : "distance-table-cell");
         if (highlight) {

@@ -36,47 +36,14 @@
     <top>
         <VBox id="topContainer" fx:id="topContainer" BorderPane.alignment="CENTER">
             <children>
-                <MenuBar fx:id="topMenuBar">
-                    <menus>
-                        <Menu fx:id="MenuBarFile" mnemonicParsing="false" text="File">
-                            <items>
-                                <MenuItem fx:id="MenuItemNew" mnemonicParsing="false" text="New"/>
-                                <MenuItem fx:id="MenuItemOpen" mnemonicParsing="false" text="Open"/>
-                                <MenuItem fx:id="MenuItemSave" mnemonicParsing="false" text="Save"/>
-                                <MenuItem fx:id="MenuItemSaveAs" mnemonicParsing="false" text="Save As"/>
-                                <MenuItem fx:id="MenuItemExit" mnemonicParsing="false" text="Exit"/>
-                            </items>
-                        </Menu>
-                        <Menu fx:id="MenuBarEdit" mnemonicParsing="false" text="Edit">
-                            <items>
-                                <MenuItem fx:id="MenuItemUndo" mnemonicParsing="false" text="Undo" onAction="#test"/>
-                                <MenuItem fx:id="MenuItemRedo" mnemonicParsing="false" text="Redo"/>
-                                <MenuItem fx:id="MenuItemDelete" mnemonicParsing="false" text="Delete"/>
-                                <MenuItem fx:id="MenuItemClearGraph" mnemonicParsing="false" text="Clear Graph"/>
-                            </items>
-                        </Menu>
-                        <Menu fx:id="MenuBarView" mnemonicParsing="false" text="View">
-                            <items>
-                                <MenuItem fx:id="MenuItemShowGrid" mnemonicParsing="false" text="Show Grid"/>
-                                <MenuItem fx:id="MenuItemResetView" mnemonicParsing="false" text="Reset View"/>
-                            </items>
-                        </Menu>
-                        <Menu fx:id="MenuBarHelp" mnemonicParsing="false" text="Help">
-                            <items>
-                                <MenuItem mnemonicParsing="false" text="User Guide"/>
-                                <MenuItem mnemonicParsing="false" text="About"/>
-                            </items>
-                        </Menu>
-                    </menus>
-                </MenuBar>
                 <ToolBar fx:id="TopToolBar">
                     <items>
                         <Button fx:id="ButtonOpen" mnemonicParsing="false" text="Open" onAction="#handleOpenGraph"/>
                         <Button fx:id="ButtonSave" mnemonicParsing="false" text="Save" onAction="#handleSaveGraph"/>
-                        <Button fx:id="ButtonSaveTXT" mnemonicParsing="false" text="New"/>
+                        <Button fx:id="ButtonExportPNG" mnemonicParsing="false" text="Export PNG" onAction="#handleExportPNG"/>
                         <Separator orientation="VERTICAL"/>
-                        <Button fx:id="ButtonExport" mnemonicParsing="false" text="Export PNG" onAction="#handleExportPNG"/>
-                        <Button fx:id="ButtonRedo" mnemonicParsing="false" text="Redo"/>
+                        <Button fx:id="ButtonExportTrace" mnemonicParsing="false" text="Export Steps" onAction="#handleExportTrace"/>
+                        <Button fx:id="ButtonExportResult" mnemonicParsing="false" text="Export Result" onAction="#handleExportAlgorithmPNG"/>
                         <Separator orientation="VERTICAL"/>
                         <Button fx:id="ButtonDelete" mnemonicParsing="false" onAction="#deleteSelected" text="Delete"/>
                         <Button fx:id="ButtonClear" mnemonicParsing="false" onAction="#deleteAll" text="Clear"/>
@@ -393,7 +360,7 @@
                                                         <children>
                                                             <Label text="Distance Table" styleClass="fieldLabel"/>
                                                             <!-- Fixed table header -->
-                                                            <GridPane fx:id="dijkstraHeaderGrid" hgap="8.0" maxWidth="Infinity"/>
+                                                            <GridPane fx:id="dijkstraHeaderGrid" hgap="8.0" minHeight="36.0" prefHeight="36.0" maxHeight="36.0" maxWidth="Infinity"/>
                                                             <!-- Scrollable table body -->
                                                             <ScrollPane fx:id="dijkstraTableScrollPane" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" minHeight="0.0" prefHeight="120.0" VBox.vgrow="ALWAYS">
                                                                 <content>

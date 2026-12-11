@@ -8,7 +8,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 
-import java.util.List;
+import java.util.List;import java.util.function.Supplier;
 
 
 public class AlgorithmResultController {
@@ -20,6 +20,7 @@ public class AlgorithmResultController {
     private final TabPane resultTabPane;
     private final Tab overviewTab;
     private final Tab executionTraceTab;
+    private final Supplier<String> selectedAlgorithm;
 
     public AlgorithmResultController(
             VBox resultPanel,
@@ -31,7 +32,7 @@ public class AlgorithmResultController {
             FlowPane componentDetailsPane,
             SplitPane workspaceSplitPane,
             VBox componentCountPanel,
-            ScrollPane componentDetailsScrollPane
+            ScrollPane componentDetailsScrollPane, Supplier<String> selectedAlgorithm
     ) {
         this.resultPanel = resultPanel;
         this.resultTabPane = resultTabPane;
@@ -41,6 +42,7 @@ public class AlgorithmResultController {
         this.componentCountValueLabel = componentCountValueLabel;
         this.componentDetailsPane = componentDetailsPane;
         this.workspaceSplitPane = workspaceSplitPane;
+        this.selectedAlgorithm = selectedAlgorithm;
     }
 
     public void initializeView() {
@@ -81,13 +83,18 @@ public class AlgorithmResultController {
         }
     }
 
+
     public void updateWorkspaceDivider() {
         if (overviewTab.isSelected()) {
             workspaceSplitPane.setDividerPositions(0.75);
         } else if (executionTraceTab.isSelected()) {
-            workspaceSplitPane.setDividerPositions(0.5);
+            boolean isDijkstra = "Moore Dijkstra".equals(selectedAlgorithm.get());
+            workspaceSplitPane.setDividerPositions(
+                    isDijkstra ? 0.5 : 0.63
+            );
         }
     }
+
 
     public void displayComponentDetails(List<List<Vertex>> components) {
         componentDetailsPane.getChildren().clear();

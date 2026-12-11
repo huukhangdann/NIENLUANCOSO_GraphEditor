@@ -3,6 +3,7 @@ package com.example.nienluancoso_grapheditor.controller;
 import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
 import com.example.nienluancoso_grapheditor.algorithm.DijkstraResult;
 import com.example.nienluancoso_grapheditor.algorithm.DijkstraStep;
+import com.example.nienluancoso_grapheditor.export.AlgorithmTraceExporter;
 import com.example.nienluancoso_grapheditor.model.Vertex;
 import com.example.nienluancoso_grapheditor.view.*;
 import javafx.animation.PauseTransition;
@@ -46,7 +47,9 @@ import javafx.scene.paint.Color;
 import javax.imageio.ImageIO;import com.example.nienluancoso_grapheditor.persistence.GraphTextService;
 import javafx.scene.control.TextArea;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
+import java.nio.file.Files;import com.example.nienluancoso_grapheditor.export.AlgorithmImageExporter;
+import java.util.ArrayList;
+import java.util.Comparator;
 public class AppController {
     @FXML
     public NotificationView notificationView;
@@ -194,7 +197,7 @@ public class AppController {
     @FXML
     private void initialize() {
         algorithmResultController = new AlgorithmResultController(resultPanel, resultTabPane, overviewTab, executionTraceTab, resultMetricTitleLabel,
-                componentCountValueLabel, componentDetailsPane, workspaceSplitPane, componentCountPanel, componentDetailsScrollPane);
+                componentCountValueLabel, componentDetailsPane, workspaceSplitPane, componentCountPanel, componentDetailsScrollPane, algorithmComboBox::getValue);
         algorithmResultController.initializeView();
 
         algorithmPanelController = new AlgorithmPanelController(sourceComboBox, targetComboBox, algorithmComboBox,
@@ -561,7 +564,7 @@ public class AppController {
             DijkstraStep step = algorithmController.getCurrentDijkstraStep();
             if (step == null) return;
             algorithmTraceController.displayDijkstraStep(step);
-            // Canvas highlight will be implemented in Task 4B
+            graphEditorController.highlightDijkstraStep(step);
 
         } else {
             AlgorithmStep step = algorithmController.getCurrentStep();
@@ -798,6 +801,37 @@ public class AppController {
         }
     }
 
+
+    @FXML
+    private void handleExportTrace() {
+        String algorithm = algorithmComboBox.getValue();
+        Vertex source = sourceComboBox.getValue();
+        Vertex target = targetComboBox.getValue();
+        if (algorithm == null || "Count Component".equals(algorithm)) {
+            showNotification("Select DFS, BFS or Moore Dijkstra!");
+            return;
+        }
+        if (source == null ||
+                ("Moore Dijkstra".equals(algorithm) && target == null)) {
+            showNotification("Select the required vertices!");
+            return;
+        }
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Export Execution Trace");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
+        chooser.setInitialFileName(algorithm.toLowerCase().replace(" ", "_") + "_trace.txt");
+        File file = chooser.showSaveDialog(graphPane.getScene().getWindow());
+        if (file == null) return;
+        try {
+            new AlgorithmTraceExporter().export(graphEditorController.getGraph(), algorithm, source, target, file.toPath());
+            showNotification("Execution trace exported successfully!");
+        } catch (IOException | IllegalArgumentException | ArithmeticException e) {
+            showNotification("Export failed: " + e.getMessage());
+        }
+    }
+
+
     private void updateTraceLayout(String algorithm) {
         boolean isDijkstra = "Moore Dijkstra".equals(algorithm);
         traversalTraceBox.setVisible(!isDijkstra);
@@ -844,6 +878,123 @@ public class AppController {
             algorithmController.resetStep();
         }
     }
+
+
+    @FXML
+    private void handleExportAlgorithmPNG() {
+        if (isVisualizationRunning) {
+            showNotification("Pause or complete the visualization before exporting!");
+            return;
+        }
+        String algorithm = algorithmComboBox.getValue();
+        Vertex source = sourceComboBox.getValue();
+        Vertex target = targetComboBox.getValue();
+        if (algorithm == null || graphEditorController.getGraph().getSize() == 0) {
+            showNotification("Select an algorithm and create a graph first!");
+            return;
+        }
+        if (!"Count Component".equals(algorithm) && source == null) {
+            showNotification("Please select a source vertex!");
+            return;
+        }
+        if ("Moore Dijkstra".equals(algorithm) && target == null) {
+            showNotification("Please select a target vertex!");
+            return;
+        }
+        List<String> information = new ArrayList<>();
+        List<String[]> rows = new ArrayList<>();
+        String[] headers;
+        try {
+            switch (algorithm) {
+                case "DFS", "BFS" -> {
+                    List<Vertex> traversal = "DFS".equals(algorithm)
+                            ? algorithmController.normalDFS(source)
+                            : algorithmController.normalBFS(source);
+
+                    graphEditorController.highlightTraversal(traversal);
+
+                    information.add("Source: " + source.getLabel());
+                    information.add("Visited Count: " + traversal.size());
+                    information.add("Traversal Order: " + formatVertexPath(traversal));
+
+                    headers = new String[]{"Order", "Vertex"};
+
+                    for (int i = 0; i < traversal.size(); i++) {
+                        rows.add(new String[]{String.valueOf(i + 1), traversal.get(i).getLabel()});
+                    }
+                }
+
+                case "Count Component" -> {
+                    List<List<Vertex>> components = algorithmController.findConnectedComponents();
+                    graphEditorController.highlightComponents(components);
+
+                    information.add("Total Connected Components: " + components.size());
+                    headers = new String[]{"Component", "Vertex Count", "Vertices"};
+
+                    for (int i = 0; i < components.size(); i++) {
+                        List<Vertex> vertices = components.get(i);
+                        rows.add(new String[]{"Component " + (i + 1), String.valueOf(vertices.size()), formatVertexPath(vertices)});
+                    }
+                }
+
+                case "Moore Dijkstra" -> {
+                    DijkstraResult result = algorithmController.normalDijkstra(source, target);
+                    graphEditorController.highlightShortestPath(result.getShortestPath());
+
+                    information.add("Source: " + source.getLabel());
+                    information.add("Target: " + target.getLabel());
+                    information.add("Shortest Path: " + (result.isReachable() ? formatVertexPath(result.getShortestPath()) : "No path found"));
+                    information.add("Total Distance: " + (result.isReachable() ? result.getTotalDistance() : "INF"));
+
+                    headers = new String[]{"Vertex", "Distance", "Previous"};
+
+                    List<Vertex> vertices = new ArrayList<>(result.getDistances().keySet());
+                    vertices.sort(Comparator.comparing(Vertex::getLabel));
+
+                    for (Vertex vertex : vertices) {
+                        int distance = result.getDistances().get(vertex);
+                        Vertex previous = result.getPrevious().get(vertex);
+
+                        rows.add(new String[]{
+                                vertex.getLabel(),
+                                distance == Integer.MAX_VALUE ? "INF" : String.valueOf(distance),
+                                previous == null ? "-" : previous.getLabel()
+                        });
+                    }
+                }
+
+                default -> {
+                    showNotification("Unsupported algorithm!");
+                    return;
+                }
+            }
+
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Export Algorithm Result");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PNG Image (*.png)", "*.png"));
+            chooser.setInitialFileName(algorithm.toLowerCase().replace(" ", "_") + "_result.png");
+
+            File file = chooser.showSaveDialog(graphPane.getScene().getWindow());
+            if (file == null) return;
+
+            new AlgorithmImageExporter().export(graphContent, algorithm, information, headers, rows, file.toPath());
+            showNotification("Algorithm result exported successfully!");
+
+        } catch (IOException | IllegalArgumentException | ArithmeticException e) {
+            showNotification("Export failed: " + e.getMessage());
+        } finally {
+            if (executionTraceTab.isSelected() && resultPanel.getParent() != null) {
+                displayCurrentStep();
+            }
+        }
+    }
+
+    private String formatVertexPath(List<Vertex> vertices) {
+        if (vertices.isEmpty()) return "-";
+        return vertices.stream().map(Vertex::getLabel).collect(java.util.stream.Collectors.joining(" -> "));
+    }
+
+
 
 }
 

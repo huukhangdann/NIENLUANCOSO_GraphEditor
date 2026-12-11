@@ -147,3 +147,11 @@
 #dijkstraHeaderGrid {
     -fx-padding: 0 14 0 0;
 }
+
+.distance-table-header {
+    -fx-font-weight: bold;
+    -fx-text-fill: #52525b;
+    -fx-background-color: #f4f4f5;
+    -fx-padding: 6 8 6 8;
+    -fx-alignment: CENTER_LEFT;
+}
