@@ -100,7 +100,9 @@ public class AlgorithmPanelController {
                 && validTarget;
         runButton.setDisable(!canRun);
         boolean supportsVisualization =
-                "DFS".equals(algorithm) || "BFS".equals(algorithm);
+                "DFS".equals(algorithm)
+                        || "BFS".equals(algorithm)
+                        || "Moore Dijkstra".equals(algorithm);
         runStepByStepButton.setDisable(
                 !canRun || !supportsVisualization
         );

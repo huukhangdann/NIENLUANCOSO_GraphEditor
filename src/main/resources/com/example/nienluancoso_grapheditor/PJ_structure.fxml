@@ -385,7 +385,6 @@
                                                                     <Label fx:id="traversalValueLabel" id="traversalValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
                                                                 </children>
                                                             </HBox>
-                                                        </VBox>
                                                         </children>
                                                     </VBox>
 
@@ -421,9 +420,9 @@
                                                             </ScrollPane>
                                                         </children>
                                                     </VBox>
+                                                </VBox>
 
-
-                <!-- RIGHT: PSEUDOCODE -->
+                                                <!-- RIGHT: PSEUDOCODE -->
                                                 <VBox fx:id="pseudocodePanel" minWidth="0.0" minHeight="0.0" spacing="8.0">
                                                     <children>
                                                         <ScrollPane fx:id="pseudocodeScrollPane" id="pseudocodeScrollPane" fitToWidth="true" fitToHeight="false" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" minWidth="0.0" minHeight="0.0" VBox.vgrow="ALWAYS">

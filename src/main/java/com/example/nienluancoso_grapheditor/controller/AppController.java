@@ -256,12 +256,13 @@ public class AppController {
     }
 
     private void handleGraphChanged() {
-            algorithmPanelController.refreshVertexChoices(graphEditorController.getGraph());
-            algorithmPanelController.updateAlgorithmControls(graphEditorController.getGraph(),
-                    runButton, runStepByStepButton, resetButton, algorithmStatusLabel);
-            algorithmPanelController.setResultPanel(false);
-            autoPlayTimer.stop();
-            algorithmController.resetStep();
+        algorithmPanelController.refreshVertexChoices(graphEditorController.getGraph());
+        algorithmPanelController.updateAlgorithmControls(graphEditorController.getGraph(),
+                runButton, runStepByStepButton, resetButton, algorithmStatusLabel);
+        algorithmPanelController.setResultPanel(false);
+        autoPlayTimer.stop();
+        algorithmController.resetStep();
+        algorithmController.resetDijkstraStep();
         setUpAlgorithmButton();
         pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
     }
@@ -485,36 +486,57 @@ public class AppController {
         }
     }
 
+
     @FXML
     private void handleRunStepByStepButton() {
         String algorithm = algorithmComboBox.getValue();
-        Vertex sourceVertex = sourceComboBox.getValue();
-        if (sourceVertex == null) return;
-        if ("DFS".equals(algorithm)) {
-            algorithmController.stepByStepDFS(sourceVertex);
-        }
-        else if ("BFS".equals(algorithm)) {
-            algorithmController.stepByStepBFS(sourceVertex);
-        }
-        else {
+        Vertex source = sourceComboBox.getValue();
+        if (source == null) return;
+        autoPlayTimer.stop();
+        try {
+            if ("DFS".equals(algorithm)) {
+                algorithmController.stepByStepDFS(source);
+            }
+            else if ("BFS".equals(algorithm)) {
+                algorithmController.stepByStepBFS(source);
+            }
+            else if ("Moore Dijkstra".equals(algorithm)) {
+                Vertex target = targetComboBox.getValue();
+                if (target == null) return;
+                algorithmController.stepByStepDijkstra(source, target);
+            }
+            else {
+                return;
+            }
+        } catch (IllegalArgumentException | ArithmeticException e) {
+            setUpAlgorithmButton();
+            showNotification(e.getMessage());
             return;
         }
-        // Reset visualization controls
-        autoPlayTimer.stop();
+
         isVisualizationRunning = true;
         isVisualizationPaused = false;
+
         pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
         pauseButton.setDisable(false);
+
         nextStepButton.setDisable(true);
         prevStepButton.setDisable(true);
 
-        algorithmController.resetStep();
+        resetVisualizationStep();
+
         algorithmResultController.showExecutionTraceTab();
         algorithmPanelController.setResultPanel(true);
         algorithmResultController.updateWorkspaceDivider();
+
+        algorithmStatusLabel.setText(
+                "Algorithm Status: Visualizing"
+        );
+
         displayCurrentStep();
         playNextStepAutomatically();
     }
+
 
     private void initPauseTimer() {
         autoPlayTimer = new PauseTransition(getDurationFromSpeedSlider());
@@ -535,45 +557,55 @@ public class AppController {
         return Duration.millis(duration);
     }
 
+
     private void displayCurrentStep() {
-        AlgorithmStep currentStep = algorithmController.getCurrentStep();
-        algorithmTraceController.displayStep(currentStep);
-        graphEditorController.highlightDFSStep(currentStep);
+        if (isDijkstraVisualization()) {
+            DijkstraStep step = algorithmController.getCurrentDijkstraStep();
+            if (step == null) return;
+            algorithmTraceController.displayDijkstraStep(step);
+            // Canvas highlight will be implemented in Task 4B
+
+        } else {
+            AlgorithmStep step = algorithmController.getCurrentStep();
+            if (step == null) return;
+            algorithmTraceController.displayStep(step);
+            graphEditorController.highlightDFSStep(step);
+        }
     }
 
+
     private void playNextStepAutomatically() {
-        if(!algorithmController.hasNextStep()){
+        if (!hasNextVisualizationStep()) {
             autoPlayTimer.stop();
             pauseButton.setDisable(true);
             updateStatusStepButton();
+            isVisualizationRunning = false;
+            algorithmStatusLabel.setText("Algorithm Status: Completed");
             return;
         }
-        algorithmController.nextStep();
+        nextVisualizationStep();
         displayCurrentStep();
         autoPlayTimer.playFromStart();
     }
 
+
     @FXML
     private void handleNextStepButton() {
-        if(!algorithmController.nextStep()) return;
-        AlgorithmStep currentStep = algorithmController.getCurrentStep();
-        algorithmTraceController.displayStep(currentStep);
-        graphEditorController.highlightDFSStep(currentStep);
+        if (!nextVisualizationStep()) return;
+        displayCurrentStep();
         updateStatusStepButton();
     }
 
     @FXML
     private void handlePreviousStepButton() {
-        if(!algorithmController.previousStep()) return;
-        AlgorithmStep currentStep = algorithmController.getCurrentStep();
-        algorithmTraceController.displayStep(currentStep);
-        graphEditorController.highlightDFSStep(currentStep);
+        if (!previousVisualizationStep()) return;
+        displayCurrentStep();
         updateStatusStepButton();
     }
 
-    public void updateStatusStepButton(){
-        nextStepButton.setDisable(!algorithmController.hasNextStep());
-        prevStepButton.setDisable(!algorithmController.hasPreviousStep());
+    public void updateStatusStepButton() {
+        nextStepButton.setDisable(!isVisualizationPaused || !hasNextVisualizationStep());
+        prevStepButton.setDisable(!isVisualizationPaused || !hasPreviousVisualizationStep());
     }
 
     @FXML
@@ -778,6 +810,46 @@ public class AppController {
         dijkstraTraceBox.setVisible(isDijkstra);
         dijkstraTraceBox.setManaged(isDijkstra);
     }
+
+
+    private boolean isDijkstraVisualization() {
+        return "Moore Dijkstra".equals(
+                algorithmComboBox.getValue()
+        );
+    }
+
+    private boolean hasNextVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.hasNextDijkstraStep()
+                : algorithmController.hasNextStep();
+    }
+
+    private boolean hasPreviousVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.hasPreviousDijkstraStep()
+                : algorithmController.hasPreviousStep();
+    }
+
+    private boolean nextVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.nextDijkstraStep()
+                : algorithmController.nextStep();
+    }
+
+    private boolean previousVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.previousDijkstraStep()
+                : algorithmController.previousStep();
+    }
+
+    private void resetVisualizationStep() {
+        if (isDijkstraVisualization()) {
+            algorithmController.resetDijkstraStep();
+        } else {
+            algorithmController.resetStep();
+        }
+    }
+
 }
 
 
