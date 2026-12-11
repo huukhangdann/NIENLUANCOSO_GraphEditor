@@ -61,6 +61,11 @@ public class AlgorithmController {
         return mooredijkstra.execute(graph, source, target);
     }
 
+    public void stepByStepDijkstra(Vertex source, Vertex target) {
+        List<DijkstraStep> steps = mooredijkstra.executeWithSteps(graph, source, target);
+        dijkstraStepManager.setSteps(steps);
+    }
+
     public AlgorithmStep getCurrentStep() {return stepManager.getCurrentStep();}
     public boolean hasNextStep(){ return stepManager.hasNext();}
     public boolean hasPreviousStep(){ return stepManager.hasPrevious();}
@@ -70,9 +75,7 @@ public class AlgorithmController {
     public int getCurrentStepIndex(){return stepManager.getCurrentStepIndex();}
     public int getTotalSteps() {return stepManager.getTotalSteps();}
 
-    public DijkstraStep getCurrentDijkstraStep() {
-        return dijkstraStepManager.getCurrentStep();
-    }
+    public DijkstraStep getCurrentDijkstraStep() {return dijkstraStepManager.getCurrentStep();}
     public boolean hasNextDijkstraStep() {
         return dijkstraStepManager.hasNext();
     }

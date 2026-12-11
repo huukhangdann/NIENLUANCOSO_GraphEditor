@@ -125,3 +125,21 @@
     -fx-font-weight: 500;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.08), 4, 0, 0, 1);
 }
+
+.distance-table-header {
+    -fx-font-weight: bold;
+    -fx-text-fill: #52525b;
+    -fx-background-color: #f4f4f5;
+    -fx-padding: 6 8 6 8;
+}
+
+.distance-table-cell {
+    -fx-text-fill: #27272a;
+    -fx-padding: 5 8 5 8;
+}
+
+.distance-table-highlight {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #15803d;
+    -fx-font-weight: bold;
+}

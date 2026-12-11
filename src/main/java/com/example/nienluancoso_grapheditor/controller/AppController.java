@@ -2,6 +2,7 @@ package com.example.nienluancoso_grapheditor.controller;
 
 import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
 import com.example.nienluancoso_grapheditor.algorithm.DijkstraResult;
+import com.example.nienluancoso_grapheditor.algorithm.DijkstraStep;
 import com.example.nienluancoso_grapheditor.model.Vertex;
 import com.example.nienluancoso_grapheditor.view.*;
 import javafx.animation.PauseTransition;
@@ -161,6 +162,18 @@ public class AppController {
     private Label frontierTitleLabel;
     @FXML
     private TextArea graphTextArea;
+    @FXML
+    private VBox traversalTraceBox;
+    @FXML
+    private VBox dijkstraTraceBox;
+    @FXML
+    private Label dijkstraCurrentLabel;
+    @FXML
+    private Label dijkstraNeighborLabel;
+    @FXML
+    private Label dijkstraSettledLabel;
+    @FXML
+    private GridPane dijkstraDistanceGrid;
 
 
     private final GraphTextService graphTextService = new GraphTextService();
@@ -198,7 +211,8 @@ public class AppController {
 
         Map<Integer, Label> integerLabelHashMap = initPseudocodeMap();
         algorithmTraceController = new AlgorithmTraceController(stepDescriptionLabel, stackValueLabel,
-                visitedValueLabel, traversalValueLabel, integerLabelHashMap, pseudocodeScrollPane);
+                visitedValueLabel, traversalValueLabel, integerLabelHashMap, pseudocodeScrollPane,
+                dijkstraCurrentLabel, dijkstraNeighborLabel, dijkstraSettledLabel, dijkstraDistanceGrid);
         algorithmComboBox.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     autoPlayTimer.stop();
@@ -206,11 +220,13 @@ public class AppController {
                     pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
                     algorithmResultController.setResultPanelVisible(false);
                     algorithmTraceController.loadPseudocode(newValue);
+                    updateTraceLayout(newValue);
                     frontierTitleLabel.setText(
                             "BFS".equals(newValue) ? "Queue:" : "Stack:"
                     );
                 }
         );
+        updateTraceLayout(algorithmComboBox.getValue());
         algorithmTraceController.loadPseudocode(
                 algorithmComboBox.getValue()
         );
@@ -592,12 +608,7 @@ public class AppController {
 
     @FXML
     public void test(){
-        Vertex source = sourceComboBox.getValue();
-        Vertex target = targetComboBox.getValue();
-        DijkstraResult result = algorithmController.normalDijkstra(source, target);
-        System.out.println("Shortest Path: " + result.getShortestPath());
-        System.out.println("Total Distance: " + result.getTotalDistance());
-        System.out.println("Reachable: " + result.isReachable());
+
     }
 
 
@@ -758,6 +769,14 @@ public class AppController {
                     "Failed to export TXT: " + e.getMessage()
             );
         }
+    }
+
+    private void updateTraceLayout(String algorithm) {
+        boolean isDijkstra = "Moore Dijkstra".equals(algorithm);
+        traversalTraceBox.setVisible(!isDijkstra);
+        traversalTraceBox.setManaged(!isDijkstra);
+        dijkstraTraceBox.setVisible(isDijkstra);
+        dijkstraTraceBox.setManaged(isDijkstra);
     }
 }
 

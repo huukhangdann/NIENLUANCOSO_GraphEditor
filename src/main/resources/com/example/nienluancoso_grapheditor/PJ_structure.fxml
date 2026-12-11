@@ -25,6 +25,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.control.TextArea?>
 
 <?import com.example.nienluancoso_grapheditor.view.NotificationView?>
@@ -358,32 +359,71 @@
                                                         </children>
                                                     </VBox>
                                                     <Separator />
-
-                                                    <!-- STACK -->
-                                                    <HBox id="stackRow" alignment="TOP_LEFT" spacing="12.0">
+                                                    <!-- Result Box -->
+                                                    <VBox fx:id="traversalTraceBox" spacing="10.0">
                                                         <children>
-                                                            <Label fx:id="frontierTitleLabel" id="stackTitle" styleClass="fieldLabel trace-title"  text="Stack:" minWidth="105.0" prefWidth="105.0" />
-                                                            <Label fx:id="stackValueLabel" id="stackValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
-                                                        </children>
-                                                    </HBox>
-                                                    <!-- VISITED -->
-                                                    <HBox id="visitedRow" alignment="TOP_LEFT" spacing="12.0">
-                                                        <children>
-                                                            <Label id="visitedTitle" styleClass="fieldLabel trace-title" text="Visited:" minWidth="105.0" prefWidth="105.0" />
+                                                            <!-- STACK -->
+                                                            <HBox id="stackRow" alignment="TOP_LEFT" spacing="12.0">
+                                                                <children>
+                                                                    <Label fx:id="frontierTitleLabel" id="stackTitle" styleClass="fieldLabel trace-title"  text="Stack:" minWidth="105.0" prefWidth="105.0" />
+                                                                    <Label fx:id="stackValueLabel" id="stackValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                                                                </children>
+                                                            </HBox>
+                                                            <!-- VISITED -->
+                                                            <HBox id="visitedRow" alignment="TOP_LEFT" spacing="12.0">
+                                                                <children>
+                                                                    <Label id="visitedTitle" styleClass="fieldLabel trace-title" text="Visited:" minWidth="105.0" prefWidth="105.0" />
 
-                                                            <Label fx:id="visitedValueLabel" id="visitedValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
-                                                        </children>
-                                                    </HBox>
+                                                                    <Label fx:id="visitedValueLabel" id="visitedValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                                                                </children>
+                                                            </HBox>
 
-                                                    <!-- TRAVERSAL RESULT -->
-                                                    <HBox id="traversalRow" alignment="TOP_LEFT" spacing="12.0">
-                                                        <children>
-                                                            <Label id="traversalTitle" styleClass="fieldLabel trace-title" text="Result:" minWidth="105.0" prefWidth="105.0" />
-                                                            <Label fx:id="traversalValueLabel" id="traversalValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                                                            <!-- TRAVERSAL RESULT -->
+                                                            <HBox id="traversalRow" alignment="TOP_LEFT" spacing="12.0">
+                                                                <children>
+                                                                    <Label id="traversalTitle" styleClass="fieldLabel trace-title" text="Result:" minWidth="105.0" prefWidth="105.0" />
+                                                                    <Label fx:id="traversalValueLabel" id="traversalValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                                                                </children>
+                                                            </HBox>
+                                                        </VBox>
                                                         </children>
-                                                    </HBox>
-                                                </VBox>
-                                                <!-- RIGHT: PSEUDOCODE -->
+                                                    </VBox>
+
+                                                    <!-- DIJKSTRA EXECUTION TRACE -->
+                                                     <VBox fx:id="dijkstraTraceBox" spacing="10.0" visible="false" managed="false">
+                                                        <children>
+                                                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                                                <children>
+                                                                    <Label text="Current Vertex:" styleClass="fieldLabel trace-title" minWidth="115.0"/>
+                                                                     <Label fx:id="dijkstraCurrentLabel" text="-" styleClass="trace-value"/>
+                                                                </children>
+                                                            </HBox>
+
+                                                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                                                <children>
+                                                                    <Label text="Neighbor:" styleClass="fieldLabel trace-title" minWidth="115.0"/>
+                                                                    <Label fx:id="dijkstraNeighborLabel" text="-" styleClass="trace-value"/> </children>
+                                                            </HBox>
+
+                                                            <HBox alignment="TOP_LEFT" spacing="10.0">
+                                                                <children>
+                                                                    <Label text="Settled:" styleClass="fieldLabel trace-title" minWidth="115.0"/>
+                                                                    <Label fx:id="dijkstraSettledLabel" text="Empty" wrapText="true" styleClass="trace-value" HBox.hgrow="ALWAYS"/>
+                                                                </children>
+                                                            </HBox>
+
+                                                            <Separator/>
+                                                            <Label text="Distance Table" styleClass="fieldLabel"/>
+                                                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" prefHeight="180.0" minHeight="90.0">
+                                                                <content>
+                                                                    <GridPane fx:id="dijkstraDistanceGrid" hgap="8.0" vgap="6.0" maxWidth="Infinity"/>
+                                                                </content>
+                                                            </ScrollPane>
+                                                        </children>
+                                                    </VBox>
+
+
+                <!-- RIGHT: PSEUDOCODE -->
                                                 <VBox fx:id="pseudocodePanel" minWidth="0.0" minHeight="0.0" spacing="8.0">
                                                     <children>
                                                         <ScrollPane fx:id="pseudocodeScrollPane" id="pseudocodeScrollPane" fitToWidth="true" fitToHeight="false" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" minWidth="0.0" minHeight="0.0" VBox.vgrow="ALWAYS">

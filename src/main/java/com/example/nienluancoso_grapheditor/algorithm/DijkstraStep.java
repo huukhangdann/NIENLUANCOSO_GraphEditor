@@ -1,4 +1,3 @@
-
 package com.example.nienluancoso_grapheditor.algorithm;
 
 import com.example.nienluancoso_grapheditor.model.Edge;
@@ -29,21 +28,13 @@ public class DijkstraStep {
             List<Vertex> shortestPath
     ) {
         this.lineNumber = lineNumber;
-        this.description =
-                Objects.requireNonNullElse(description, "");
+        this.description = Objects.requireNonNullElse(description, "");
         this.currentVertex = currentVertex;
         this.currentNeighbor = currentNeighbor;
         this.currentEdge = currentEdge;
-        // Create independent snapshots
-        this.distances = Collections.unmodifiableMap(
-                new HashMap<>(distances)
-        );
-        this.previous = Collections.unmodifiableMap(
-                new HashMap<>(previous)
-        );
-        this.settledVertices = Collections.unmodifiableSet(
-                new HashSet<>(settledVertices)
-        );
+        this.distances = Collections.unmodifiableMap(new HashMap<>(distances));
+        this.previous = Collections.unmodifiableMap(new HashMap<>(previous));
+        this.settledVertices = Collections.unmodifiableSet(new HashSet<>(settledVertices));
         this.shortestPath = List.copyOf(shortestPath);
     }
 

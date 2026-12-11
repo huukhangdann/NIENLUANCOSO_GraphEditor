@@ -8,6 +8,16 @@ import javafx.scene.control.ScrollPane;
 import java.util.List;
 import java.util.Map;
 
+import com.example.nienluancoso_grapheditor.algorithm.DijkstraStep;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.Priority;
+import javafx.geometry.Pos;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+
 public class AlgorithmTraceController {
     private final Label stepDescriptionLabel;
     private final Label stackValueLabel;
@@ -15,6 +25,10 @@ public class AlgorithmTraceController {
     private final Label traversalValueLabel;
     private final Map<Integer, Label> indexPseudoMap;
     private final ScrollPane pseudocodeScrollPane;
+    private final Label dijkstraCurrentLabel;
+    private final Label dijkstraNeighborLabel;
+    private final Label dijkstraSettledLabel;
+    private final GridPane dijkstraDistanceGrid;
 
     // Init Pseudocode for DFS
     private static final List<String> DFS_PSEUDOCODE = List.of(
@@ -48,13 +62,34 @@ public class AlgorithmTraceController {
             "RETURN result"
     );
 
+    // Init Pseudocode for Mooredijkstra
+    private static final List<String> DIJKSTRA_PSEUDOCODE = List.of(
+            "Initialize distances = infinity and previous = null",
+            "Set distance[source] = 0",
+            "Initialize settled = {}",
+            "WHILE an unsettled reachable vertex exists:",
+            "    Select unsettled vertex u with minimum distance",
+            "    Add u to settled",
+            "    FOR each unsettled neighbor v of u:",
+            "        Calculate alternative = dist[u] + weight(u,v)",
+            "        IF alternative < dist[v]:",
+            "            Update dist[v] and previous[v]",
+            "Reconstruct shortest path from target",
+            "RETURN shortest path and total distance"
+    );
+
+
     public AlgorithmTraceController(
             Label stepDescriptionLabel,
             Label stackValueLabel,
             Label visitedValueLabel,
             Label traversalValueLabel,
             Map<Integer, Label> indexPseudoMap,
-            ScrollPane pseudocodeScrollPane
+            ScrollPane pseudocodeScrollPane,
+            Label dijkstraCurrentLabel,
+            Label dijkstraNeighborLabel,
+            Label dijkstraSettledLabel,
+            GridPane dijkstraDistanceGrid
     ) {
         this.stepDescriptionLabel = stepDescriptionLabel;
         this.stackValueLabel = stackValueLabel;
@@ -62,6 +97,10 @@ public class AlgorithmTraceController {
         this.traversalValueLabel = traversalValueLabel;
         this.indexPseudoMap = indexPseudoMap;
         this.pseudocodeScrollPane = pseudocodeScrollPane;
+        this.dijkstraCurrentLabel = dijkstraCurrentLabel;
+        this.dijkstraNeighborLabel = dijkstraNeighborLabel;
+        this.dijkstraSettledLabel = dijkstraSettledLabel;
+        this.dijkstraDistanceGrid = dijkstraDistanceGrid;
     }
 
     public void displayStep(AlgorithmStep step) {
@@ -140,10 +179,11 @@ public class AlgorithmTraceController {
     }
 
     public void loadPseudocode(String algorithmName) {
-        if(algorithmName==null) return;
+        if (algorithmName == null) return;
         List<String> pseudocode = switch (algorithmName) {
             case "DFS" -> DFS_PSEUDOCODE;
             case "BFS" -> BFS_PSEUDOCODE;
+            case "Moore Dijkstra" -> DIJKSTRA_PSEUDOCODE;
             default -> List.of();
         };
         for (int i = 1; i <= indexPseudoMap.size(); i++) {
@@ -158,5 +198,79 @@ public class AlgorithmTraceController {
             label.setStyle("");
         }
         pseudocodeScrollPane.setVvalue(0);
+    }
+
+
+    public void displayDijkstraStep(DijkstraStep step) {
+        if (step == null) return;
+        stepDescriptionLabel.setText(step.getDescription());
+        dijkstraCurrentLabel.setText(
+                step.getCurrentVertex() == null ? "-" : step.getCurrentVertex().getLabel()
+        );
+         dijkstraNeighborLabel.setText(step.getCurrentNeighbor() == null ? "-" : step.getCurrentNeighbor().getLabel());
+        String settledText = step.getSettledVertices().stream().map(Vertex::getLabel).sorted().collect(Collectors.joining(", "));
+        dijkstraSettledLabel.setText(
+                settledText.isEmpty() ? "Empty" : settledText);
+        updateDijkstraDistanceTable(step);
+        highlightPseudocode(step.getLineNumber());
+    }
+
+
+    private void updateDijkstraDistanceTable(DijkstraStep step) {
+        dijkstraDistanceGrid.getChildren().clear();
+        dijkstraDistanceGrid.getColumnConstraints().clear();
+        double[] widths = {30, 35, 35};
+        for (double width : widths) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(width);
+            dijkstraDistanceGrid.getColumnConstraints().add(column);
+        }
+        addDistanceCell("Vertex", 0, 0, true, false);
+        addDistanceCell("Distance", 1, 0, true, false);
+        addDistanceCell("Previous", 2, 0, true, false);
+        List<Vertex> vertices = new ArrayList<>(
+                step.getDistances().keySet()
+        );
+        vertices.sort(
+                Comparator.comparing(Vertex::getLabel)
+        );
+        int row = 1;
+        for (Vertex vertex : vertices) {
+            int distance = step.getDistances().get(vertex);
+            Vertex previous = step.getPrevious().get(vertex);
+            boolean highlight =
+                    vertex == step.getCurrentNeighbor();
+            addDistanceCell(
+                    vertex.getLabel(),
+                    0, row, false, highlight
+            );
+            addDistanceCell(
+                    distance == Integer.MAX_VALUE
+                            ? "∞"
+                            : String.valueOf(distance),
+                    1, row, false, highlight
+            );
+            addDistanceCell(
+                    previous == null
+                            ? "-"
+                            : previous.getLabel(),
+                    2, row, false, highlight
+            );
+            row++;
+        }
+    }
+
+    private void addDistanceCell(String value, int column, int row, boolean header, boolean highlight ) {
+        Label label = new Label(value);
+        label.setMaxWidth(Double.MAX_VALUE);
+        label.setAlignment(Pos.CENTER_LEFT);
+        label.setMinHeight(25);
+        label.getStyleClass().add(
+                header ? "distance-table-header" : "distance-table-cell"
+        );
+        if (highlight) {
+            label.getStyleClass().add("distance-table-highlight");
+        }
+        dijkstraDistanceGrid.add(label, column, row);
     }
 }

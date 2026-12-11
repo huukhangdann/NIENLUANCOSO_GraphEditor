@@ -8,24 +8,6 @@ import java.util.*;
 
 import static com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep.getAlgorithmStep;
 
-/*
-[ ------------------------ PSEUDO CODE ------------------------ ]
-
-1.  Khởi tạo visited = {}, Khoi tạo Stack S = rỗng
-2.  Push đỉnh start vào S
-3.  WHILE S không rỗng:
-4.      Lấy đỉnh trên cùng u = Pop(S)
-5.      IF u đã được duyệt:
-6.          Bỏ qua u
-7.      Thêm u vào kết quả, đánh dấu u đã duyệt
-8.      Sắp xếp các đỉnh kề v theo thứ tự nhãn tăng dần
-9.      Xét các đỉnh kề v theo thứ tự ngược lại:
-10.         IF v chưa được duyệt:
-11.             Push v vào S
-12. RETURN kết quả duyệt
-
- */
-
 public class DepthFirstSearch {
 
     // Normal run
@@ -166,7 +148,6 @@ public class DepthFirstSearch {
             Stack<Vertex> stack,
             List<Vertex> sortedNeighbors
     ) {
-        // Stack snapshot: Top -> Bottom
         return getAlgorithmStep(lineNumber, description, currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors);
     }
 

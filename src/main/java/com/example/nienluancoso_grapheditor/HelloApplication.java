@@ -16,6 +16,7 @@ public class HelloApplication extends Application {
         String layoutCss = this.getClass().getResource("/com/example/nienluancoso_grapheditor/css/app-layout2.css").toExternalForm();
         String graphCSS = this.getClass().getResource("/com/example/nienluancoso_grapheditor/css/graph.css").toExternalForm();
         scene.getStylesheets().addAll(layoutCss, graphCSS);
+        stage.setMaximized(true);
 
         stage.setTitle("Graph Editor");
         stage.setScene(scene);
