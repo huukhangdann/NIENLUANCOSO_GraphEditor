@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import java.lang.String?>
 <?import javafx.collections.FXCollections?>
 <?import javafx.geometry.Insets?>
@@ -13,6 +12,8 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Slider?>
 <?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.control.ToolBar?>
@@ -24,66 +25,40 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.control.TextArea?>
 
 <?import com.example.nienluancoso_grapheditor.view.NotificationView?>
 
-<BorderPane fx:id="root" prefHeight="700.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.nienluancoso_grapheditor.HelloController">
+<BorderPane fx:id="root" prefHeight="700.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.nienluancoso_grapheditor.controller.AppController">
     <top>
         <VBox id="topContainer" fx:id="topContainer" BorderPane.alignment="CENTER">
             <children>
-                <MenuBar fx:id="topMenuBar">
-                    <menus>
-                        <Menu fx:id="MenuBarFile" mnemonicParsing="false" text="File">
-                            <items>
-                                <MenuItem fx:id="MenuItemNew" mnemonicParsing="false" text="New" />
-                                <MenuItem fx:id="MenuItemOpen" mnemonicParsing="false" text="Open" />
-                                <MenuItem fx:id="MenuItemSave" mnemonicParsing="false" text="Save" />
-                                <MenuItem fx:id="MenuItemSaveAs" mnemonicParsing="false" text="Save As" />
-                                <MenuItem fx:id="MenuItemExit" mnemonicParsing="false" text="Exit" />
-                            </items>
-                        </Menu>
-                        <Menu fx:id="MenuBarEdit" mnemonicParsing="false" text="Edit">
-                            <items>
-                                <MenuItem fx:id="MenuItemUndo" mnemonicParsing="false" text="Undo" />
-                                <MenuItem fx:id="MenuItemRedo" mnemonicParsing="false" text="Redo" />
-                                <MenuItem fx:id="MenuItemDelete" mnemonicParsing="false" text="Delete" />
-                                <MenuItem fx:id="MenuItemClearGraph" mnemonicParsing="false" text="Clear Graph" />
-                            </items>
-                        </Menu>
-                        <Menu fx:id="MenuBarView" mnemonicParsing="false" text="View">
-                            <items>
-                                <MenuItem fx:id="MenuItemShowGrid" mnemonicParsing="false" text="Show Grid" />
-                                <MenuItem fx:id="MenuItemResetView" mnemonicParsing="false" text="Reset View" />
-                            </items>
-                        </Menu>
-                        <Menu fx:id="MenuBarHelp" mnemonicParsing="false" text="Help">
-                            <items>
-                                <MenuItem mnemonicParsing="false" text="User Guide" />
-                                <MenuItem mnemonicParsing="false" text="About" />
-                            </items>
-                        </Menu>
-                    </menus>
-                </MenuBar>
                 <ToolBar fx:id="TopToolBar">
                     <items>
-                        <Button fx:id="ButtonNew" mnemonicParsing="false" text="New" />
-                        <Button fx:id="ButtonOpen" mnemonicParsing="false" text="Open" />
-                        <Button fx:id="ButtonSave" mnemonicParsing="false" text="Save" />
-                        <Separator orientation="VERTICAL" />
-                        <Button fx:id="ButtonUndo" mnemonicParsing="false" text="Undo" />
-                        <Button fx:id="ButtonRedo" mnemonicParsing="false" text="Redo" />
-                        <Separator orientation="VERTICAL" />
-                        <Button fx:id="ButtonDelete" mnemonicParsing="false" onAction="#deleteSelected" text="Delete" />
-                        <Button fx:id="ButtonClear" mnemonicParsing="false" onAction="#deleteAll" text="Clear" />
-                        <Region prefHeight="0.0" />
-                        <Separator orientation="VERTICAL" />
+                        <Button fx:id="ButtonOpen" mnemonicParsing="false" text="Open" onAction="#handleOpenGraph"/>
+                        <Button fx:id="ButtonSave" mnemonicParsing="false" text="Save" onAction="#handleSaveGraph"/>
+                        <Button fx:id="ButtonExportPNG" mnemonicParsing="false" text="Export PNG" onAction="#handleExportPNG"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button fx:id="ButtonExportTrace" mnemonicParsing="false" text="Export Steps" onAction="#handleExportTrace"/>
+                        <Button fx:id="ButtonExportResult" mnemonicParsing="false" text="Export Result" onAction="#handleExportAlgorithmPNG"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button fx:id="ButtonDelete" mnemonicParsing="false" onAction="#deleteSelected" text="Delete"/>
+                        <Button fx:id="ButtonClear" mnemonicParsing="false" onAction="#deleteAll" text="Clear"/>
+                        <Region prefHeight="0.0"/>
+                        <Separator orientation="VERTICAL"/>
                         <HBox alignment="CENTER" spacing="6.0">
                             <children>
-                                <Button fx:id="zoomOutButton" mnemonicParsing="false" onAction="#handleZoomOut" styleClass="icon-btn" />
-                                <Slider fx:id="zoomSlider" blockIncrement="0.1" max="2.0" min="0.5" prefWidth="120.0" value="1.0" />
-                                <Button fx:id="zoomInButton" mnemonicParsing="false" onAction="#handleZoomIn" styleClass="icon-btn" />
-                                <Label fx:id="zoomSliderLabel" alignment="CENTER" prefWidth="45.0" text="100%" />
-                                <Button mnemonicParsing="false" onAction="#handleResetZoom" text="Reset" />
+                                <Button fx:id="zoomOutButton" mnemonicParsing="false" onAction="#handleZoomOut"
+                                        styleClass="icon-btn"/>
+                                <Slider fx:id="zoomSlider" blockIncrement="0.1" max="2.0" min="0.5" prefWidth="120.0"
+                                        value="1.0"/>
+                                <Button fx:id="zoomInButton" mnemonicParsing="false" onAction="#handleZoomIn"
+                                        styleClass="icon-btn"/>
+                                <Label fx:id="zoomSliderLabel" alignment="CENTER" prefWidth="45.0" text="100%"/>
+                                <Button mnemonicParsing="false" onAction="#handleResetZoom" text="Reset"/>
                             </children>
                         </HBox>
                     </items>
@@ -92,30 +67,34 @@
         </VBox>
     </top>
     <bottom>
-        <HBox id="botContainer" fx:id="botContainer" alignment="CENTER_LEFT" prefHeight="0.0" prefWidth="1100.0" spacing="10.0" BorderPane.alignment="CENTER">
+        <HBox id="botContainer" fx:id="botContainer" alignment="CENTER_LEFT" prefHeight="0.0" prefWidth="1100.0"
+              spacing="10.0" BorderPane.alignment="CENTER">
             <padding>
-                <Insets bottom="8.0" left="15.0" right="15.0" top="8.0" />
+                <Insets bottom="8.0" left="15.0" right="15.0" top="8.0"/>
             </padding>
         </HBox>
     </bottom>
     <left>
         <VBox id="leftPanel" fx:id="leftPanel" prefWidth="280.0" spacing="12.0" BorderPane.alignment="CENTER">
             <children>
-                <Label fx:id="featurePaneLabel" styleClass="headingLabel" text="FEATURE" />
+                <Label fx:id="featurePaneLabel" styleClass="headingLabel" text="FEATURE"/>
 
                 <HBox fx:id="GroupButtonNavigation" spacing="4.0">
                     <children>
-                        <ToggleButton fx:id="algorithmButtonNav" maxWidth="1.17649232938E30" mnemonicParsing="false" text="Algorithm" HBox.hgrow="ALWAYS">
+                        <ToggleButton fx:id="algorithmButtonNav" maxWidth="1.17649232938E30" mnemonicParsing="false"
+                                      text="Algorithm" HBox.hgrow="ALWAYS">
                             <toggleGroup>
-                                <ToggleGroup fx:id="navigationGroup" />
+                                <ToggleGroup fx:id="navigationGroup"/>
                             </toggleGroup>
                         </ToggleButton>
-                        <ToggleButton fx:id="graphButtonNav" maxWidth="1.17649232938E30" mnemonicParsing="false" text="Graph" toggleGroup="$navigationGroup" HBox.hgrow="ALWAYS" />
-                        <ToggleButton fx:id="exerciseButtonNav" maxWidth="1.17649232938E30" mnemonicParsing="false" text="Exercise" toggleGroup="$navigationGroup" HBox.hgrow="ALWAYS" />
+                        <ToggleButton fx:id="graphButtonNav" maxWidth="1.17649232938E30" mnemonicParsing="false"
+                                      text="Graph" toggleGroup="$navigationGroup" HBox.hgrow="ALWAYS"/>
+                        <ToggleButton fx:id="exerciseButtonNav" maxWidth="1.17649232938E30" mnemonicParsing="false"
+                                      text="Exercise" toggleGroup="$navigationGroup" HBox.hgrow="ALWAYS"/>
                     </children>
                 </HBox>
 
-                <Separator />
+                <Separator/>
 
                 <StackPane fx:id="leftStackPane" VBox.vgrow="ALWAYS">
                     <children>
@@ -123,14 +102,16 @@
                             <children>
                                 <VBox fx:id="algorithmSelectionSection" spacing="6.0">
                                     <children>
-                                        <Label fx:id="sectionTitle" styleClass="subHeadingLabel" text="Select Algorithm" />
-                                        <ComboBox fx:id="algorithmComboBox" maxWidth="1.17649232938E30" promptText="Choose an algorithm">
+                                        <Label fx:id="sectionTitle" styleClass="subHeadingLabel"
+                                               text="Select Algorithm"/>
+                                        <ComboBox fx:id="algorithmComboBox" maxWidth="1.17649232938E30"
+                                                  promptText="Choose an algorithm">
                                             <items>
                                                 <FXCollections fx:factory="observableArrayList">
-                                                    <String fx:value="Moore Dijkstra" />
-                                                    <String fx:value="BFS" />
-                                                    <String fx:value="DFS" />
-                                                    <String fx:value="Count Component" />
+                                                    <String fx:value="Moore Dijkstra"/>
+                                                    <String fx:value="BFS"/>
+                                                    <String fx:value="DFS"/>
+                                                    <String fx:value="Count Component"/>
                                                 </FXCollections>
                                             </items>
                                         </ComboBox>
@@ -139,17 +120,21 @@
 
                                 <VBox fx:id="algorithmInputSection" spacing="10.0">
                                     <children>
-                                        <Label fx:id="inputTitle" styleClass="subHeadingLabel" text="Input" />
+                                        <Label fx:id="inputTitle" styleClass="subHeadingLabel" text="Input"/>
                                         <VBox fx:id="sourceSection" spacing="4.0">
                                             <children>
-                                                <Label fx:id="sourceLabel" styleClass="fieldLabel" text="Source Vertex" />
-                                                <ComboBox fx:id="sourceComboBox" maxWidth="1.17649232938E30" promptText="Choose source Vertex" />
+                                                <Label fx:id="sourceLabel" styleClass="fieldLabel"
+                                                       text="Source Vertex"/>
+                                                <ComboBox fx:id="sourceComboBox" maxWidth="1.17649232938E30"
+                                                          promptText="Choose source Vertex"/>
                                             </children>
                                         </VBox>
                                         <VBox fx:id="targetSection" spacing="4.0">
                                             <children>
-                                                <Label fx:id="targetLabel" styleClass="fieldLabel" text="Target Vertex" />
-                                                <ComboBox fx:id="targetComboBox" maxWidth="1.17649232938E30" promptText="Choose target Vertex" />
+                                                <Label fx:id="targetLabel" styleClass="fieldLabel"
+                                                       text="Target Vertex"/>
+                                                <ComboBox fx:id="targetComboBox" maxWidth="1.17649232938E30"
+                                                          promptText="Choose target Vertex"/>
                                             </children>
                                         </VBox>
                                     </children>
@@ -157,177 +142,289 @@
 
                                 <VBox fx:id="algorithmOptionsSection" spacing="6.0">
                                     <children>
-                                        <Label fx:id="optionsTitle" styleClass="subHeadingLabel" text="Animation Speed" />
-                                        <Slider fx:id="speedSlider" blockIncrement="1.0" majorTickUnit="1.0" max="2.0" min="1.0" minorTickCount="2" showTickMarks="true" snapToTicks="true" value="1.0">
+                                        <Label fx:id="optionsTitle" styleClass="subHeadingLabel"
+                                               text="Animation Speed"/>
+                                        <Slider fx:id="speedSlider" blockIncrement="1.0" majorTickUnit="1.0" max="2.0"
+                                                min="1.0" minorTickCount="2" showTickMarks="true" snapToTicks="true"
+                                                value="1.0">
                                             <VBox.margin>
-                                                <Insets />
+                                                <Insets/>
                                             </VBox.margin>
                                         </Slider>
                                         <HBox>
                                             <children>
-                                                <Label styleClass="fieldLabel" text="Slow" />
-                                                <Region HBox.hgrow="ALWAYS" />
-                                                <Label styleClass="fieldLabel" text="Fast" />
+                                                <Label styleClass="fieldLabel" text="Slow"/>
+                                                <Region HBox.hgrow="ALWAYS"/>
+                                                <Label styleClass="fieldLabel" text="Fast"/>
                                             </children>
                                             <VBox.margin>
-                                                <Insets top="-10.0" />
+                                                <Insets top="-10.0"/>
                                             </VBox.margin>
                                         </HBox>
                                     </children>
                                 </VBox>
 
-                                <Region VBox.vgrow="ALWAYS" />
+                                <Region VBox.vgrow="ALWAYS"/>
 
                                 <VBox fx:id="algorithmControlsSection" spacing="10.0">
                                     <children>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="runButton" maxWidth="1.17649232938E30" mnemonicParsing="false" onAction="#handleRunButton" text="Run" HBox.hgrow="ALWAYS" />
-                                                <Button fx:id="stepButton" maxWidth="1.17649232938E30" mnemonicParsing="false" text="Step" HBox.hgrow="ALWAYS" />
-                                                <Button fx:id="resetButton" maxWidth="1.17649232938E30" mnemonicParsing="false" text="Reset" HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="runStepByStepButton" maxWidth="1.17649232938E30" mnemonicParsing="false" onAction="#handleRunStepByStepButton" prefHeight="26.0" prefWidth="103.0" text="Visualization" HBox.hgrow="ALWAYS"/>
+                                                <Button fx:id="runButton" maxWidth="1.17649232938E30" mnemonicParsing="false" onAction="#handleRunButton" prefHeight="26.0" prefWidth="59.0" text="Run" HBox.hgrow="ALWAYS"/>
                                             </children>
                                         </HBox>
-                                        <Label fx:id="algorithmStatusLabel" styleClass="statusLabel" text="Algorithm Status: Ready" />
+                                        <HBox spacing="8.0">
+                                            <children>
+                                                <Button fx:id="prevStepButton" maxWidth="1.17649232938E30" mnemonicParsing="false" prefHeight="26.0" prefWidth="12.0" HBox.hgrow="ALWAYS" onAction="#handlePreviousStepButton"/>
+                                                <Button fx:id="pauseButton" mnemonicParsing="false" prefHeight="26.0" prefWidth="50.0" onAction="#handlePauseButton"/>
+                                                <Button fx:id="nextStepButton" mnemonicParsing="false" prefHeight="26.0" prefWidth="50.0" onAction="#handleNextStepButton"/>
+                                                <Button fx:id="resetButton" maxWidth="1.17649232938E30" mnemonicParsing="false" prefHeight="26.0" prefWidth="30.0" HBox.hgrow="ALWAYS"/>
+                                            </children>
+                                        </HBox>
+                                        <Label fx:id="algorithmStatusLabel" styleClass="statusLabel" text="Algorithm Status: Ready"/>
                                     </children>
                                 </VBox>
                             </children>
                         </VBox>
-                        <VBox fx:id="graphPanel" mouseTransparent="true" visible="false" />
-                        <VBox fx:id="exercisePanel" mouseTransparent="true" visible="false" />
+
+                        <VBox fx:id="graphPanel" visible="false" managed="false" spacing="12.0">
+                            <children>
+                                <Label text="Graph Text Editor" styleClass="fieldLabel"/>
+                                <Label text="Enter the number of vertices and edges on the first line. Each following line defines an edge."
+                                       wrapText="true"/>
+                                <Label text="Format: n m → u v [weight]" wrapText="true" styleClass="fieldLabel"/>
+                                <Label text="Vertex IDs: 1 to n | Default weight: 1"
+                                       wrapText="true"/>
+                                <TextArea fx:id="graphTextArea" prefRowCount="12" wrapText="false" promptText="4 4&#10;1 2 5&#10;2 3 3&#10;3 4 7&#10;4 1 2" VBox.vgrow="ALWAYS"/>
+                                <Button text="Apply to Graph" maxWidth="Infinity" onAction="#handleApplyGraphText"/>
+                                <HBox spacing="8.0">
+                                    <children>
+                                        <Button text="Open TXT" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#handleOpenTXT"/>
+                                        <Button text="Save TXT" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#handleSaveTXT"/>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                        <!-- Exercise tab -->
+                        <VBox fx:id="exercisePanel" spacing="12.0" visible="false" managed="false">
+                            <children>
+                                <Label text="Moore-Dijkstra Exercise" styleClass="subHeadingLabel"/>
+                                <Label text="Create an exercise from the graph currently displayed." wrapText="true"/>
+
+                                <Label text="Source Vertex" styleClass="fieldLabel"/>
+                                <ComboBox fx:id="exerciseSourceComboBox" maxWidth="Infinity" promptText="Select source vertex"/>
+
+                                <Button text="Use Current Graph" maxWidth="Infinity" onAction="#handleUseCurrentGraph"/>
+
+                                <Label fx:id="exerciseStatusLabel" text="No exercise generated." wrapText="true" styleClass="fieldLabel"/>
+                            </children>
+                        </VBox>
+
                     </children>
                 </StackPane>
             </children>
             <padding>
-                <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                <Insets bottom="14.0" left="14.0" right="14.0" top="14.0"/>
             </padding>
         </VBox>
     </left>
 
     <center>
-        <SplitPane fx:id="workspaceSplitPane" dividerPositions="0.67" orientation="VERTICAL" prefHeight="200.0" prefWidth="160.0" BorderPane.alignment="CENTER">
+        <SplitPane fx:id="workspaceSplitPane" dividerPositions="0.60" orientation="VERTICAL" prefHeight="200.0" prefWidth="160.0" BorderPane.alignment="CENTER">
             <items>
                 <!-- 1. Vùng vẽ đồ thị -->
                 <Pane fx:id="graphPane" minHeight="0.0" minWidth="0.0" prefHeight="100.0" prefWidth="160.0">
                     <children>
-                        <NotificationView fx:id="notificationView" mouseTransparent="true" />
+                        <NotificationView fx:id="notificationView" mouseTransparent="true"/>
                     </children>
                 </Pane>
 
                 <!-- 2. Vùng kết quả và thực thi thuật toán -->
-                <VBox fx:id="resultPanel" minHeight="0.0" minWidth="0.0" spacing="10.0" BorderPane.alignment="CENTER">
+                <VBox fx:id="resultPanel" minHeight="0.0" minWidth="0.0" BorderPane.alignment="CENTER">
+                    <children>
+                        <TabPane fx:id="resultTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                            <tabs>
+                                <!-- TAB 1: OVERVIEW -->
+                                <Tab fx:id="overviewTab" closable="false" text="Overview">
+                                    <content>
+                                        <HBox fx:id="overviewPanel" alignment="TOP_LEFT" spacing="16.0">
+                                            <children>
+                                                <!-- Số lượng component: rộng theo nội dung -->
+                                                <VBox fx:id="componentCountPanel" alignment="TOP_LEFT" prefHeight="99.0"
+                                                      prefWidth="209.0" spacing="8.0">
+                                                    <children>
+                                                        <HBox>
+                                                            <children>
+                                                                <Region HBox.hgrow="ALWAYS"/>
+                                                                <Label fx:id="resultMetricTitleLabel"
+                                                                       styleClass="resultCaption"
+                                                                       text="Connected Components"
+                                                                       textAlignment="CENTER" textFill="#848484"
+                                                                       wrapText="true">
+                                                                    <font>
+                                                                        <Font name="System Bold" size="14.0"/>
+                                                                    </font>
+                                                                    <padding>
+                                                                        <Insets top="10.0"/>
+                                                                    </padding>
+                                                                </Label>
+                                                                <Region HBox.hgrow="ALWAYS"/>
+                                                            </children>
+                                                        </HBox>
+                                                        <HBox prefHeight="69.0" prefWidth="218.0">
+                                                            <children>
+                                                                <Region HBox.hgrow="ALWAYS"/>
+
+                                                                <Label fx:id="componentCountValueLabel"
+                                                                       alignment="TOP_LEFT" contentDisplay="TOP"
+                                                                       text="0" textAlignment="CENTER"
+                                                                       textFill="#000000">
+                                                                    <font>
+                                                                        <Font name="SVN-Neutraface2" size="50.0"/>
+                                                                    </font>
+                                                                    <HBox.margin>
+                                                                        <Insets top="-10.0"/>
+                                                                    </HBox.margin>
+                                                                </Label>
+                                                                <Region HBox.hgrow="ALWAYS"/>
+                                                            </children>
+                                                            <VBox.margin>
+                                                                <Insets/>
+                                                            </VBox.margin>
+                                                        </HBox>
+                                                    </children>
+                                                    <HBox.margin>
+                                                        <Insets/>
+                                                    </HBox.margin>
+                                                </VBox>
+                                                <Separator orientation="VERTICAL"/>
+
+                                                <!-- Details: nhận phần chiều rộng còn lại -->
+                                                <VBox fx:id="componentDetailsPanel" spacing="8.0" HBox.hgrow="ALWAYS">
+
+                                                    <children>
+                                                        <ScrollPane fx:id="componentDetailsScrollPane" fitToHeight="false" fitToWidth="true" hbarPolicy="AS_NEEDED" minHeight="80.0" prefHeight="108.0" prefViewportHeight="120.0" prefWidth="542.0" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                                                            <content>
+                                                                <FlowPane fx:id="componentDetailsPane" hgap="10.0"
+                                                                          prefWrapLength="500.0" vgap="10.0">
+                                                                    <padding>
+                                                                        <Insets bottom="4.0" left="4.0" right="4.0"
+                                                                                top="4.0"/>
+                                                                    </padding>
+                                                                </FlowPane>
+                                                            </content>
+                                                        </ScrollPane>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                            <VBox.margin>
+                                                <Insets/>
+                                            </VBox.margin>
+                                        </HBox>
+                                    </content>
+                                </Tab>
+
+                                <!-- TAB 2: EXECUTION TRACE -->
+                                <Tab fx:id="executionTraceTab" closable="false" text="Execution Trace">
+                                    <content>
+                                         <SplitPane fx:id="detailSplitPane" dividerPositions="0.52" minHeight="0.0" minWidth="0.0" orientation="HORIZONTAL">
+                                            <items>
+                                                <!-- LEFT: STEPS -->
+                                                <VBox fx:id="stepsPanel" minWidth="0.0" spacing="10.0">
+                                                    <!-- CURRENT ACTION -->
+                                                    <VBox id="currentActionBlock" spacing="5.0">
+                                                        <children>
+                                                            <Label id="currentActionTitle" styleClass="fieldLabel" text="Current Action" />
+                                                            <Label fx:id="stepDescriptionLabel" id="stepDescriptionLabel" styleClass="trace-value" text="Waiting for execution..." wrapText="true" />
+                                                        </children>
+                                                    </VBox>
+                                                    <Separator />
+                                                    <!-- Result Box -->
+                                                    <VBox fx:id="traversalTraceBox" spacing="10.0">
+                                                        <children>
+                                                            <!-- STACK -->
+                                                            <HBox id="stackRow" alignment="TOP_LEFT" spacing="12.0">
+                                                                <children>
+                                                                    <Label fx:id="frontierTitleLabel" id="stackTitle" styleClass="fieldLabel trace-title"  text="Stack:" minWidth="105.0" prefWidth="105.0" />
+                                                                    <Label fx:id="stackValueLabel" id="stackValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                                                                </children>
+                                                            </HBox>
+                                                            <!-- VISITED -->
+                                                            <HBox id="visitedRow" alignment="TOP_LEFT" spacing="12.0">
+                                                                <children>
+                                                                    <Label id="visitedTitle" styleClass="fieldLabel trace-title" text="Visited:" minWidth="105.0" prefWidth="105.0" />
+
+                                                                    <Label fx:id="visitedValueLabel" id="visitedValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                                                                </children>
+                                                            </HBox>
+
+                                                            <!-- TRAVERSAL RESULT -->
+                                                            <HBox id="traversalRow" alignment="TOP_LEFT" spacing="12.0">
+                                                                <children>
+                                                                    <Label id="traversalTitle" styleClass="fieldLabel trace-title" text="Result:" minWidth="105.0" prefWidth="105.0" />
+                                                                    <Label fx:id="traversalValueLabel" id="traversalValueLabel" styleClass="trace-value" text="Empty" wrapText="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                                                                </children>
+                                                            </HBox>
+                                                        </children>
+                                                    </VBox>
+
+                                                    <!-- DIJKSTRA EXECUTION TRACE -->
+                                                    <VBox fx:id="dijkstraTraceBox" spacing="4.0" minHeight="0.0" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                                                        <children>
+                                                            <Label text="Distance Table" styleClass="fieldLabel"/>
+                                                            <!-- Fixed table header -->
+                                                            <GridPane fx:id="dijkstraHeaderGrid" hgap="8.0" minHeight="36.0" prefHeight="36.0" maxHeight="36.0" maxWidth="Infinity"/>
+                                                            <!-- Scrollable table body -->
+                                                            <ScrollPane fx:id="dijkstraTableScrollPane" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" minHeight="0.0" prefHeight="120.0" VBox.vgrow="ALWAYS">
+                                                                <content>
+                                                                    <GridPane fx:id="dijkstraDistanceGrid" hgap="8.0" vgap="4.0" maxWidth="Infinity"/>
+                                                                </content>
+                                                            </ScrollPane>
+                                                        </children>
+                                                    </VBox>
+
+                                                </VBox>
+
+                                                <!-- RIGHT: PSEUDOCODE -->
+                                                <VBox fx:id="pseudocodePanel" minWidth="0.0" minHeight="0.0" spacing="8.0">
+                                                    <children>
+                                                        <ScrollPane fx:id="pseudocodeScrollPane" id="pseudocodeScrollPane" fitToWidth="true" fitToHeight="false" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" minWidth="0.0" minHeight="0.0" VBox.vgrow="ALWAYS">
+                                                            <content>
+                                                                <VBox id="pseudocodeLines" spacing="8.0">
+                                                                    <padding>
+                                                                        <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+                                                                    </padding>
+                                                                    <children>
+                                                                        <Label fx:id="pseudoLine1" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine2" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine3" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine4" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine5" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine6" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine7" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine8" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine9" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine10" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine11" wrapText="true"/>
+                                                                        <Label fx:id="pseudoLine12"  wrapText="true"/>
+                                                                    </children>
+                                                                </VBox>
+                                                            </content>
+                                                        </ScrollPane>
+                                                    </children>
+                                                </VBox>
+                                            </items>
+                                        </SplitPane>
+                                    </content>
+                                </Tab>
+                            </tabs>
+                        </TabPane>
+                    </children>
 
                     <padding>
-                        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                        <Insets bottom="8.0" left="12.0" right="12.0" top="4.0"/>
                     </padding>
-
-                    <children>
-                        <!-- Overall Results -->
-                        <HBox>
-                            <children>
-                                <Label fx:id="overallResultsLabel" styleClass="subHeadingLabel" text="Overall Results" />
-                                <Region HBox.hgrow="ALWAYS" />
-                                <Button fx:id="toggleDetailButton" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#handleToggleDetails" text="-" />
-                            </children>
-                        </HBox>
-                        <HBox fx:id="overviewPanel" alignment="TOP_LEFT" spacing="16.0">
-
-                            <children>
-                                <!-- Số lượng component: rộng theo nội dung -->
-                                <VBox fx:id="componentCountPanel" alignment="TOP_LEFT" prefHeight="99.0" prefWidth="209.0" spacing="8.0">
-
-                                    <children>
-                              <HBox>
-                                 <children>
-                                    <Region HBox.hgrow="ALWAYS" />
-                                              <Label styleClass="resultCaption" text="Connected Components" textAlignment="CENTER" textFill="#848484" wrapText="true">
-                                       <font>
-                                          <Font name="System Bold" size="14.0" />
-                                       </font>
-                                    </Label>
-                                    <Region HBox.hgrow="ALWAYS" />
-                                 </children>
-                              </HBox>
-                              <HBox>
-                                 <children>
-                                    <Region HBox.hgrow="ALWAYS" />
-      
-                                              <Label fx:id="componentCountValueLabel" alignment="TOP_LEFT" contentDisplay="TOP" text="0" textAlignment="CENTER" textFill="#000000">
-                                       <font>
-                                          <Font name="SVN-Neutraface2" size="50.0" />
-                                       </font>
-                                       <HBox.margin>
-                                          <Insets top="-10.0" />
-                                       </HBox.margin>
-                                    </Label>
-                                    <Region HBox.hgrow="ALWAYS" />
-                                 </children>
-                                 <VBox.margin>
-                                    <Insets />
-                                 </VBox.margin>
-                              </HBox>
-                                    </children>
-                           <HBox.margin>
-                              <Insets top="20.0" />
-                           </HBox.margin>
-                                </VBox>
-
-                                <Separator orientation="VERTICAL" />
-
-                                <!-- Details: nhận phần chiều rộng còn lại -->
-                                <VBox fx:id="componentDetailsPanel" spacing="8.0" HBox.hgrow="ALWAYS">
-
-                                    <children>
-                                        <ScrollPane fx:id="componentDetailsScrollPane" fitToHeight="false" fitToWidth="true" hbarPolicy="AS_NEEDED" minHeight="80.0" prefViewportHeight="120.0" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
-
-                                            <content>
-                                                <FlowPane fx:id="componentDetailsPane" hgap="10.0" prefWrapLength="500.0" vgap="10.0">
-                                                    <padding>
-                                                        <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
-                                                    </padding>
-                                                </FlowPane>
-                                            </content>
-                                        </ScrollPane>
-                                    </children>
-                                </VBox>
-                            </children>
-                     <VBox.margin>
-                        <Insets />
-                     </VBox.margin>
-                        </HBox>
-
-                        <!-- Execution Trace -->
-                        <HBox fx:id="detailHeader" alignment="CENTER_LEFT" spacing="8.0">
-
-                            <children>
-                                <Label styleClass="subHeadingLabel" text="Execution Trace" />
-
-                                <Region HBox.hgrow="ALWAYS" />
-                            </children>
-                        </HBox>
-
-                        <!--
-                            Đặt nội dung Execution Trace hiện tại của ông
-                            vào SplitPane này: stepsTable, pseudocode...
-                        -->
-                        <SplitPane fx:id="detailSplitPane" dividerPositions="0.5" minHeight="0.0" orientation="HORIZONTAL" VBox.vgrow="ALWAYS">
-
-                            <items>
-                                <!-- Thay hai VBox mẫu bằng nội dung Execution Trace
-                                     thực tế mà ông đang sử dụng. -->
-                                <VBox spacing="6.0">
-                                    <children>
-                                        <Label text="Steps" />
-                                    </children>
-                                </VBox>
-
-                                <VBox spacing="6.0">
-                                    <children>
-                                        <Label text="Pseudocode" />
-                                    </children>
-                                </VBox>
-                            </items>
-                        </SplitPane>
-                    </children>
                 </VBox>
             </items>
         </SplitPane>
