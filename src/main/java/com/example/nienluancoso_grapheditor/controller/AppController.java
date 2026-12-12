@@ -46,6 +46,7 @@ import java.io.IOException;import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
+import com.example.nienluancoso_grapheditor.exercise.RandomGraphGenerator;
 
 import javax.imageio.ImageIO;import com.example.nienluancoso_grapheditor.persistence.GraphTextService;
 import javafx.scene.control.TextArea;
@@ -184,6 +185,8 @@ public class AppController {
     private Label exerciseStatusLabel;
 
 
+    private final RandomGraphGenerator randomGraphGenerator = new RandomGraphGenerator();
+    private Spinner<Integer> exerciseVertexSpinner;
     private final DijkstraExerciseService exerciseService = new DijkstraExerciseService();
     private List<Map<Vertex, String>> exerciseExpectedAnswers = new ArrayList<>();
 
@@ -1059,6 +1062,22 @@ public class AppController {
         exerciseWorkspace.setPadding(new javafx.geometry.Insets(12));
         exerciseWorkspace.setMinHeight(0);
 
+        exerciseVertexSpinner = new Spinner<>(4, 8, 6);
+        exerciseVertexSpinner.setEditable(false);
+        exerciseVertexSpinner.setPrefWidth(80);
+
+        Label vertexLabel = new Label("Vertices:");
+
+        Button generateButton = new Button("Generate Random Graph");
+        generateButton.setMaxWidth(Double.MAX_VALUE);
+        generateButton.setOnAction(event -> handleGenerateRandomGraph());
+
+        HBox randomControls = new HBox(8, vertexLabel, exerciseVertexSpinner);
+        randomControls.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+        exercisePanel.getChildren().add(5, randomControls);
+        exercisePanel.getChildren().add(6, generateButton);
+
         refreshExerciseVertices();
     }
 
@@ -1249,6 +1268,37 @@ public class AppController {
         dialog.getDialogPane().setPrefWidth(900);
         dialog.showAndWait();
     }
+
+
+    private void handleGenerateRandomGraph() {
+        int n = exerciseVertexSpinner.getValue();
+
+        if (graphEditorController.getGraph().getSize() > 0) {
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+            confirm.setTitle("Generate Random Graph");
+            confirm.setHeaderText("Replace the current graph?");
+            confirm.setContentText("The current graph and exercise answers will be cleared.");
+
+            if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        }
+
+        try {
+            String text = randomGraphGenerator.generate(n);
+            GraphData data = graphTextService.parse(text, graphPane.getWidth(), graphPane.getHeight());
+
+            graphEditorController.loadGraphData(data);
+
+            refreshExerciseVertices();
+            exerciseSourceComboBox.getSelectionModel().selectFirst();
+
+            handleUseCurrentGraph();
+            showNotification("Random graph generated successfully!");
+
+        } catch (IllegalArgumentException | ArithmeticException e) {
+            showNotification("Failed to generate graph: " + e.getMessage());
+        }
+    }
+
 
 }
 
