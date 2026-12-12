@@ -53,7 +53,7 @@ import javafx.scene.control.TextArea;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;import com.example.nienluancoso_grapheditor.export.AlgorithmImageExporter;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Comparator;import com.example.nienluancoso_grapheditor.export.ExerciseExporter;
 public class AppController {
     @FXML
     public NotificationView notificationView;
@@ -1059,10 +1059,27 @@ public class AppController {
         HBox exerciseButtons = new HBox(8, checkButton, showButton);
         exerciseWorkspace.getChildren().addAll(title, instruction, tableScrollPane, exerciseButtons);
 
+        Button exportPNG = new Button("Export PNG");
+        exportPNG.setOnAction(event -> handleExportExercise(true));
+
+        Button exportTXT = new Button("Export TXT");
+        exportTXT.setOnAction(event -> handleExportExercise(false));
+
+        HBox exportButtons = new HBox(8, exportPNG, exportTXT);
+        exportPNG.setMaxWidth(Double.MAX_VALUE);
+        exportTXT.setMaxWidth(Double.MAX_VALUE);
+
+        HBox.setHgrow(exportPNG, Priority.ALWAYS);
+        HBox.setHgrow(exportTXT, Priority.ALWAYS);
+
+        exercisePanel.getChildren().add(exercisePanel.getChildren().size() - 1, exportButtons);
+
+
         exerciseWorkspace.setPadding(new javafx.geometry.Insets(12));
         exerciseWorkspace.setMinHeight(0);
 
         exerciseVertexSpinner = new Spinner<>(4, 8, 6);
+        exerciseVertexSpinner.setId("exerciseVertexSpinner");
         exerciseVertexSpinner.setEditable(false);
         exerciseVertexSpinner.setPrefWidth(80);
 
@@ -1153,6 +1170,47 @@ public class AppController {
         exerciseStatusLabel.setText("Exercise generated. Source: " + source.getLabel());
         showNotification("Exercise generated successfully!");
     }
+
+
+    private void handleExportExercise(boolean png) {
+        if (exerciseSource == null || exerciseExpectedAnswers.isEmpty()) {
+            showNotification("Generate an exercise first!");
+            return;
+        }
+
+        List<Vertex> vertices = new ArrayList<>(graphEditorController.getGraph().getVertexList());
+        vertices.sort(Comparator.comparing(Vertex::getLabel));
+
+        List<List<String>> userAnswers = new ArrayList<>();
+        for (List<TextField> row : exerciseAnswers) {
+            List<String> values = new ArrayList<>();
+            for (TextField field : row) values.add(field.getText().trim());
+            userAnswers.add(values);
+        }
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Export Moore-Dijkstra Exercise");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(png ? "PNG Image (*.png)" : "Text File (*.txt)", png ? "*.png" : "*.txt"));
+        chooser.setInitialFileName(png ? "dijkstra_exercise.png" : "dijkstra_exercise.txt");
+
+        File file = chooser.showSaveDialog(graphPane.getScene().getWindow());
+        if (file == null) return;
+
+        try {
+            ExerciseExporter exporter = new ExerciseExporter();
+
+            if (png) {
+                exporter.exportPNG(graphContent, exerciseSource, vertices, userAnswers, exerciseExpectedAnswers, file.toPath());
+            } else {
+                exporter.exportTXT(exerciseSource, vertices, userAnswers, exerciseExpectedAnswers, file.toPath());
+            }
+
+            showNotification("Exercise exported successfully!");
+        } catch (IOException | IllegalArgumentException e) {
+            showNotification("Export failed: " + e.getMessage());
+        }
+    }
+
 
     private String normalizeExerciseAnswer(String value) {
         String text = value.trim().toUpperCase(java.util.Locale.ROOT).replaceAll("\\s+", "");

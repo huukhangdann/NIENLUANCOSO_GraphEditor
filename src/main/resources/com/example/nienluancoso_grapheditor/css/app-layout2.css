@@ -590,3 +590,47 @@
     -fx-font-weight: bold;
     -fx-text-fill: #09090b;
 }
+
+
+/* ===== EXERCISE - VERTEX COUNT SPINNER ===== */
+
+#exerciseVertexSpinner {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E4E4E7;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-pref-height: 36px;
+}
+
+#exerciseVertexSpinner .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #27272A;
+    -fx-alignment: CENTER;
+    -fx-padding: 5px;
+}
+
+#exerciseVertexSpinner .increment-arrow-button,
+#exerciseVertexSpinner .decrement-arrow-button {
+    -fx-background-color: #F4F4F5;
+    -fx-border-color: transparent;
+    -fx-padding: 4px 7px;
+    -fx-cursor: hand;
+}
+
+#exerciseVertexSpinner .increment-arrow-button:hover,
+#exerciseVertexSpinner .decrement-arrow-button:hover {
+    -fx-background-color: #E4E4E7;
+}
+
+#exerciseVertexSpinner .increment-arrow,
+#exerciseVertexSpinner .decrement-arrow {
+    -fx-background-color: #52525B;
+}
+
+#exerciseVertexSpinner:focused {
+    -fx-border-color: #A1A1AA;
+}
