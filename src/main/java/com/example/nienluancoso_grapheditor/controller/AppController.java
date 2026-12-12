@@ -1068,6 +1068,7 @@ public class AppController {
     private void buildExerciseTable() {
         exerciseTable.getChildren().clear();
         exerciseAnswers.clear();
+        exerciseExpectedAnswers.clear();
 
         List<Vertex> vertices = new ArrayList<>(graphEditorController.getGraph().getVertexList());
         vertices.sort(Comparator.comparing(Vertex::getLabel));

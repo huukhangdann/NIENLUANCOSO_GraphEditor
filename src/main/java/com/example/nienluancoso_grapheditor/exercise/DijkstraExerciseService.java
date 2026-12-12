@@ -10,27 +10,39 @@ import java.util.*;
 public class DijkstraExerciseService {
     public List<Map<Vertex, String>> generateAnswer(Graph graph, Vertex source) {
         List<DijkstraStep> steps = new Mooredijkstra().executeWithSteps(graph, source, source);
-        List<Map<Vertex, String>> answer = new ArrayList<>();
+        List<DijkstraStep> snapshots = steps.stream().filter(step -> step.getLineNumber() == 4).toList();
+        List<Map<Vertex, String>> answers = new ArrayList<>();
         int maxRows = graph.getVertexList().size();
-        for (DijkstraStep step : steps) {
-            if (step.getLineNumber() != 4 || answer.size() >= maxRows) continue;
+        DijkstraStep previous = snapshots.getFirst();
+        Map<Vertex, String> initialRow = new LinkedHashMap<>();
+        for (Vertex vertex : graph.getVertexList()) {
+            int distance = previous.getDistances().get(vertex);
+            initialRow.put(vertex, distance == Integer.MAX_VALUE ? "oo" : String.valueOf(distance));
+        }
+        answers.add(initialRow);
+        for (int i = 1; i < snapshots.size() && answers.size() < maxRows; i++) {
+            DijkstraStep current = snapshots.get(i);
             Map<Vertex, String> row = new LinkedHashMap<>();
-
             for (Vertex vertex : graph.getVertexList()) {
-                int distance = step.getDistances().get(vertex);
-                Vertex previous = step.getPrevious().get(vertex);
-                String pi = distance == Integer.MAX_VALUE ? "oo" : String.valueOf(distance);
-                String p = previous == null ? "-" : previous.getLabel();
-                String mark = step.getSettledVertices().contains(vertex) ? "*" : "";
-                row.put(vertex, mark + pi + "/" + p);
+                boolean newlySettled = current.getSettledVertices().contains(vertex) && !previous.getSettledVertices().contains(vertex);
+                if (newlySettled) {
+                    row.put(vertex, "*");
+                    continue;
+                }
+                int oldDistance = previous.getDistances().get(vertex);
+                int newDistance = current.getDistances().get(vertex);
+
+                if (newDistance < oldDistance) {
+                    Vertex parent = current.getPrevious().get(vertex);
+                    row.put(vertex, newDistance + "/" + parent.getLabel());
+                }
             }
-            answer.add(row);
+            answers.add(row);
+            previous = current;
         }
-
-        while (answer.size() < maxRows) {
-            answer.add(new LinkedHashMap<>());
+        while (answers.size() < maxRows) {
+            answers.add(new LinkedHashMap<>());
         }
-
-        return answer;
+        return answers;
     }
 }
