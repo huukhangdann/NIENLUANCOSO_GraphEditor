@@ -3,6 +3,7 @@ package com.example.nienluancoso_grapheditor.controller;
 import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
 import com.example.nienluancoso_grapheditor.algorithm.DijkstraResult;
 import com.example.nienluancoso_grapheditor.algorithm.DijkstraStep;
+import com.example.nienluancoso_grapheditor.exercise.DijkstraExerciseService;
 import com.example.nienluancoso_grapheditor.export.AlgorithmTraceExporter;
 import com.example.nienluancoso_grapheditor.model.Vertex;
 import com.example.nienluancoso_grapheditor.view.*;
@@ -15,6 +16,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.input.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -175,8 +177,19 @@ public class AppController {
     private ScrollPane dijkstraTableScrollPane;
     @FXML
     private GridPane dijkstraHeaderGrid;
+    @FXML
+    private ComboBox<Vertex> exerciseSourceComboBox;
+    @FXML
+    private Label exerciseStatusLabel;
 
 
+    private final DijkstraExerciseService exerciseService = new DijkstraExerciseService();
+    private List<Map<Vertex, String>> exerciseExpectedAnswers = new ArrayList<>();
+
+    private final VBox exerciseWorkspace = new VBox(10);
+    private final GridPane exerciseTable = new GridPane();
+    private final List<List<TextField>> exerciseAnswers = new ArrayList<>();
+    private Vertex exerciseSource;
     private final GraphTextService graphTextService = new GraphTextService();
     private final GraphViewportController graphViewportController = new GraphViewportController();
     private GraphEditorController graphEditorController;
@@ -254,6 +267,7 @@ public class AppController {
         graphViewportController.setUpPan(graphPane, interactionBlocker);
 
         initPauseTimer();
+        initializeExercise();
     }
 
     private void handleGraphChanged() {
@@ -266,6 +280,11 @@ public class AppController {
         algorithmController.resetDijkstraStep();
         setUpAlgorithmButton();
         pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
+        exerciseSource = null;
+        exerciseAnswers.clear();
+        exerciseTable.getChildren().clear();
+        refreshExerciseVertices();
+        exerciseStatusLabel.setText("Graph changed. Generate a new exercise.");
     }
 
     private void setUpAlgorithmButton() {
@@ -362,6 +381,20 @@ public class AppController {
                 exercisePanel,
                 selectedToggle == exerciseButtonNav
         );
+
+        if (selectedToggle == exerciseButtonNav) {
+            autoPlayTimer.stop();
+            setUpAlgorithmButton();
+            algorithmResultController.setResultPanelVisible(false);
+
+            if (!workspaceSplitPane.getItems().contains(exerciseWorkspace)) {
+                workspaceSplitPane.getItems().add(exerciseWorkspace);
+            }
+            workspaceSplitPane.setDividerPositions(0.55);
+            refreshExerciseVertices();
+        } else {
+            workspaceSplitPane.getItems().remove(exerciseWorkspace);
+        }
 
         if (selectedToggle == graphButtonNav) {
             graphTextArea.setText(
@@ -994,8 +1027,103 @@ public class AppController {
         return vertices.stream().map(Vertex::getLabel).collect(java.util.stream.Collectors.joining(" -> "));
     }
 
+    private void initializeExercise() {
+        exerciseSourceComboBox.setConverter(sourceComboBox.getConverter());
+
+        Label title = new Label("Moore-Dijkstra Exercise - Answer Table");
+        title.getStyleClass().add("subHeadingLabel");
+
+        Label instruction = new Label("Enter distance/previous in each cell. Use oo for infinity and * for settled vertices.");
+        instruction.setWrapText(true);
+
+        exerciseTable.setHgap(6);
+        exerciseTable.setVgap(6);
+        exerciseTable.setStyle("-fx-padding: 10;");
+
+        ScrollPane tableScrollPane = new ScrollPane(exerciseTable);
+        tableScrollPane.setFitToHeight(false);
+        tableScrollPane.setFitToWidth(false);
+        tableScrollPane.setPannable(true);
+        VBox.setVgrow(tableScrollPane, Priority.ALWAYS);
+
+        exerciseWorkspace.getChildren().addAll(title, instruction, tableScrollPane);
+        exerciseWorkspace.setPadding(new javafx.geometry.Insets(12));
+        exerciseWorkspace.setMinHeight(0);
+
+        refreshExerciseVertices();
+    }
+
+    private void refreshExerciseVertices() {
+        Vertex selected = exerciseSourceComboBox.getValue();
+        exerciseSourceComboBox.getItems().setAll(graphEditorController.getGraph().getVertexList());
+
+        if (selected != null && exerciseSourceComboBox.getItems().contains(selected)) {
+            exerciseSourceComboBox.setValue(selected);
+        } else {
+            exerciseSourceComboBox.setValue(null);
+        }
+    }
 
 
+    private void buildExerciseTable() {
+        exerciseTable.getChildren().clear();
+        exerciseAnswers.clear();
+
+        List<Vertex> vertices = new ArrayList<>(graphEditorController.getGraph().getVertexList());
+        vertices.sort(Comparator.comparing(Vertex::getLabel));
+
+        Label iterationHeader = new Label("Iteration");
+        iterationHeader.setMinWidth(90);
+        iterationHeader.setStyle("-fx-font-weight: bold;");
+        exerciseTable.add(iterationHeader, 0, 0);
+
+        for (int col = 0; col < vertices.size(); col++) {
+            Label header = new Label(vertices.get(col).getLabel());
+            header.setMinWidth(90);
+            header.setStyle("-fx-font-weight: bold; -fx-alignment: center;");
+            exerciseTable.add(header, col + 1, 0);
+        }
+
+        for (int row = 0; row < vertices.size(); row++) {
+            String rowTitle = row == 0 ? "Initialize" : String.valueOf(row);
+            Label iterationLabel = new Label(rowTitle);
+            iterationLabel.setMinWidth(90);
+            exerciseTable.add(iterationLabel, 0, row + 1);
+
+            List<TextField> answerRow = new ArrayList<>();
+
+            for (int col = 0; col < vertices.size(); col++) {
+                TextField field = new TextField();
+                field.setPromptText("π/p");
+                field.setPrefWidth(95);
+                field.setMinWidth(95);
+
+                exerciseTable.add(field, col + 1, row + 1);
+                answerRow.add(field);
+            }
+
+            exerciseAnswers.add(answerRow);
+        }
+    }
+
+
+    @FXML
+    private void handleUseCurrentGraph() {
+        if (graphEditorController.getGraph().getSize() < 2) {
+            showNotification("Graph must contain at least 2 vertices!");
+            return;
+        }
+        Vertex source = exerciseSourceComboBox.getValue();
+        if (source == null) {
+            showNotification("Please select a source vertex!");
+            return;
+        }
+        exerciseSource = source;
+        buildExerciseTable();
+        exerciseExpectedAnswers = exerciseService.generateAnswer(graphEditorController.getGraph(), source);
+        exerciseStatusLabel.setText("Exercise generated. Source: " + source.getLabel());
+        showNotification("Exercise generated successfully!");
+    }
 }
 
 

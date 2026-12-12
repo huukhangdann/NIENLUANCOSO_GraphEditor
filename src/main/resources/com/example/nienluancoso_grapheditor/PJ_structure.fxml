@@ -206,7 +206,21 @@
                                 </HBox>
                             </children>
                         </VBox>
-                        <VBox fx:id="exercisePanel" mouseTransparent="true" visible="false"/>
+                        <!-- Exercise tab -->
+                        <VBox fx:id="exercisePanel" spacing="12.0" visible="false" managed="false">
+                            <children>
+                                <Label text="Moore-Dijkstra Exercise" styleClass="subHeadingLabel"/>
+                                <Label text="Create an exercise from the graph currently displayed." wrapText="true"/>
+
+                                <Label text="Source Vertex" styleClass="fieldLabel"/>
+                                <ComboBox fx:id="exerciseSourceComboBox" maxWidth="Infinity" promptText="Select source vertex"/>
+
+                                <Button text="Use Current Graph" maxWidth="Infinity" onAction="#handleUseCurrentGraph"/>
+
+                                <Label fx:id="exerciseStatusLabel" text="No exercise generated." wrapText="true" styleClass="fieldLabel"/>
+                            </children>
+                        </VBox>
+
                     </children>
                 </StackPane>
             </children>
