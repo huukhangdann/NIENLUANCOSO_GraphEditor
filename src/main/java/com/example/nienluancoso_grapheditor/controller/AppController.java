@@ -14,6 +14,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -1046,7 +1047,15 @@ public class AppController {
         tableScrollPane.setPannable(true);
         VBox.setVgrow(tableScrollPane, Priority.ALWAYS);
 
-        exerciseWorkspace.getChildren().addAll(title, instruction, tableScrollPane);
+        Button checkButton = new Button("Check Answer");
+        checkButton.setOnAction(event -> handleCheckExercise());
+
+        Button showButton = new Button("Show Answer");
+        showButton.setOnAction(event -> handleShowExerciseAnswer());
+
+        HBox exerciseButtons = new HBox(8, checkButton, showButton);
+        exerciseWorkspace.getChildren().addAll(title, instruction, tableScrollPane, exerciseButtons);
+
         exerciseWorkspace.setPadding(new javafx.geometry.Insets(12));
         exerciseWorkspace.setMinHeight(0);
 
@@ -1125,6 +1134,122 @@ public class AppController {
         exerciseStatusLabel.setText("Exercise generated. Source: " + source.getLabel());
         showNotification("Exercise generated successfully!");
     }
+
+    private String normalizeExerciseAnswer(String value) {
+        String text = value.trim().toUpperCase(java.util.Locale.ROOT).replaceAll("\\s+", "");
+        text = text.replace("∞", "OO").replace("INF", "OO");
+
+        if (text.equals("*") || text.isEmpty()) return text;
+        if (!text.contains("/")) text += "/-";
+
+        String[] parts = text.split("/", -1);
+        if (parts.length != 2) return text;
+
+        String parent = parts[1].equals("-1") || parts[1].isEmpty() ? "-" : parts[1];
+        return parts[0] + "/" + parent;
+    }
+
+
+    private void handleCheckExercise() {
+        if (exerciseSource == null || exerciseExpectedAnswers.isEmpty()) {
+            showNotification("Generate an exercise first!");
+            return;
+        }
+        List<Vertex> vertices = new ArrayList<>(graphEditorController.getGraph().getVertexList());
+        vertices.sort(Comparator.comparing(Vertex::getLabel));
+        Map<Vertex, String> currentValues = new HashMap<>();
+        int correct = 0;
+        int total = 0;
+        for (int row = 0; row < exerciseAnswers.size(); row++) {
+            Map<Vertex, String> expectedRow = exerciseExpectedAnswers.get(row);
+
+            for (int col = 0; col < vertices.size(); col++) {
+                Vertex vertex = vertices.get(col);
+                TextField field = exerciseAnswers.get(row).get(col);
+                field.setStyle("");
+
+                if (row > 0 && expectedRow.isEmpty()) continue;
+
+                String expected = expectedRow.getOrDefault(vertex, "");
+                String actual = normalizeExerciseAnswer(field.getText());
+
+                if (!expected.isEmpty() && !expected.equals("*")) {
+                    currentValues.put(vertex, expected);
+                }
+
+                boolean isCorrect = actual.equals(normalizeExerciseAnswer(expected));
+
+                // Unchanged cells may be blank or repeat the current value
+                if (expected.isEmpty()) {
+                    String current = currentValues.getOrDefault(vertex, "");
+                    isCorrect = actual.isEmpty() || actual.equals(normalizeExerciseAnswer(current));
+                }
+
+                field.setStyle(isCorrect
+                        ? "-fx-background-color: #DCFCE7; -fx-border-color: #22C55E;"
+                        : "-fx-background-color: #FEE2E2; -fx-border-color: #EF4444;");
+
+                if (isCorrect) correct++;
+                total++;
+            }
+        }
+
+        exerciseStatusLabel.setText("Exercise Result: " + correct + "/" + total + " correct cells.");
+    }
+
+
+    private void handleShowExerciseAnswer() {
+        if (exerciseSource == null || exerciseExpectedAnswers.isEmpty()) {
+            showNotification("Generate an exercise first!");
+            return;
+        }
+
+        List<Vertex> vertices = new ArrayList<>(graphEditorController.getGraph().getVertexList());
+        vertices.sort(Comparator.comparing(Vertex::getLabel));
+
+        GridPane answerGrid = new GridPane();
+        answerGrid.setHgap(4);
+        answerGrid.setVgap(4);
+        answerGrid.setPadding(new javafx.geometry.Insets(12));
+
+        for (int row = 0; row <= exerciseExpectedAnswers.size(); row++) {
+            for (int col = 0; col <= vertices.size(); col++) {
+                String value;
+
+                if (row == 0) {
+                    value = col == 0 ? "Iteration" : vertices.get(col - 1).getLabel();
+                } else if (col == 0) {
+                    value = row == 1 ? "Initialize" : String.valueOf(row - 1);
+                } else {
+                    value = exerciseExpectedAnswers.get(row - 1).getOrDefault(vertices.get(col - 1), "");
+                }
+
+                Label cell = new Label(value);
+                cell.setMinSize(95, 36);
+                cell.setPrefWidth(100);
+                cell.setAlignment(javafx.geometry.Pos.CENTER);
+                cell.setStyle(row == 0 || col == 0
+                        ? "-fx-background-color: #E4E4E7; -fx-font-weight: bold; -fx-font-size: 14px;"
+                        : "-fx-background-color: #F4F4F5; -fx-font-size: 14px;");
+
+                answerGrid.add(cell, col, row);
+            }
+        }
+
+        ScrollPane scrollPane = new ScrollPane(answerGrid);
+        scrollPane.setFitToWidth(false);
+        scrollPane.setPannable(true);
+        scrollPane.setPrefViewportHeight(420);
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Exercise Answer");
+        dialog.setHeaderText("Moore-Dijkstra - Source: " + exerciseSource.getLabel());
+        dialog.getDialogPane().setContent(scrollPane);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.getDialogPane().setPrefWidth(900);
+        dialog.showAndWait();
+    }
+
 }
 
 
