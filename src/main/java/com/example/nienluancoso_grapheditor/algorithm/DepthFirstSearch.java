@@ -35,10 +35,12 @@ public class DepthFirstSearch {
 
 
     // Step-by-step run
+
     public List<AlgorithmStep> executeWithSteps(Graph graph, Vertex start, List<Vertex> resultList) {
         if (graph == null || start == null || !graph.getVertexList().contains(start)) {
-            throw new IllegalArgumentException("Đồ thị hoặc đỉnh bắt đầu không hợp lệ.");
+            throw new IllegalArgumentException("Invalid graph or starting vertex.");
         }
+
         List<AlgorithmStep> steps = new ArrayList<>();
 
         Set<Vertex> visitedVertex = new HashSet<>();
@@ -49,94 +51,95 @@ public class DepthFirstSearch {
         Edge currentEdge = null;
         List<Vertex> sortedNeighbors = new ArrayList<>();
 
-        // 1: Khởi tạo visited và Stack
-        steps.add(createStep( 1, "Khởi tạo tập visited và Stack rỗng",
+        // 1: Initialize visited set and stack
+        steps.add(createStep(1, "Initialize an empty visited set and stack",
                 currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
         stack.push(start);
-        // 2: Push đỉnh bắt đầu vào Stack
-        steps.add(createStep(2, "Đưa đỉnh bắt đầu " + start.getLabel() + " vào Stack", currentVertex,
-                currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
-        // 3: Kiểm tra Stack
+        // 2: Push starting vertex
+        steps.add(createStep(2, "Push starting vertex " + start.getLabel() + " onto the stack",
+                currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
+
+        // 3: Check stack
         while (true) {
             boolean hasElement = !stack.isEmpty();
-            steps.add(createStep(3, hasElement ? "Stack không rỗng, tiếp tục duyệt" : "Stack rỗng, kết thúc vòng lặp",
-                    currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors ));
+            steps.add(createStep(3, hasElement ? "Stack is not empty. Continue traversal." : "Stack is empty. Exit the loop.",
+                    currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
+
             if (!hasElement) {
                 break;
             }
 
-            // 4: Pop đỉnh u
+            // 4: Pop vertex u
             Vertex u = stack.pop();
             currentVertex = u;
             sortedNeighbors.clear();
-            steps.add(createStep(4, "Lấy đỉnh " + u.getLabel() + " ra khỏi Stack",
+            steps.add(createStep(4, "Pop vertex " + u.getLabel() + " from the stack",
                     currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
-            // 5: Kiểm tra u đã được duyệt chưa
+            // 5: Check whether u has been visited
             boolean isVisited = visitedVertex.contains(u);
-            steps.add(createStep(5, isVisited ? "Đỉnh " + u.getLabel() + " đã được duyệt" : "Đỉnh " + u.getLabel() + " chưa được duyệt",
-                    currentVertex, currentNeighbor,  currentEdge, resultList, stack, sortedNeighbors));
+            steps.add(createStep(5, isVisited ? "Vertex " + u.getLabel() + " has already been visited" : "Vertex " + u.getLabel() + " has not been visited",
+                    currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
-            // 6: Bỏ qua nếu đã duyệt
+            // 6: Skip visited vertex
             if (isVisited) {
-                steps.add(createStep(6, "Bỏ qua đỉnh " + u.getLabel(),
+                steps.add(createStep(6, "Skip vertex " + u.getLabel(),
                         currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
                 continue;
             }
 
-            // 7: Đánh dấu đã duyệt và thêm vào kết quả
+            // 7: Mark visited and add to result
             visitedVertex.add(u);
             resultList.add(u);
-            steps.add(createStep(7, "Đánh dấu đỉnh " + u.getLabel() + " đã duyệt và thêm vào kết quả",
+            steps.add(createStep(7, "Mark vertex " + u.getLabel() + " as visited and add it to the result",
                     currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
-            // 8: Lấy các đỉnh kề và sắp xếp tăng dần
+            // 8: Sort adjacent vertices
             sortedNeighbors.clear();
             for (Vertex v : graph.getVertexList()) {
                 if (graph.isAdjacent(u, v)) {
                     sortedNeighbors.add(v);
                 }
             }
-            sortedNeighbors.sort(
-                    Comparator.comparing(Vertex::getLabel)
-            );
-            steps.add(createStep(8, "Sắp xếp các đỉnh kề của " + u.getLabel() + " theo nhãn tăng dần",
-                    currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors ));
+            sortedNeighbors.sort(Comparator.comparing(Vertex::getLabel));
+            steps.add(createStep(8, "Sort adjacent vertices of " + u.getLabel() + " in ascending order",
+                    currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
-            // 9: Xét các đỉnh kề theo thứ tự ngược lại
+            // 9: Iterate neighbors in reverse order
             for (int i = sortedNeighbors.size() - 1; i >= 0; i--) {
                 Vertex v = sortedNeighbors.get(i);
                 currentNeighbor = v;
                 currentEdge = getEdge(graph, u, v);
-                steps.add(createStep(9, "Xét đỉnh kề " + v.getLabel(), currentVertex,
-                        currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
+                steps.add(createStep(9, "Examine adjacent vertex " + v.getLabel(),
+                        currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
-                // 10: Kiểm tra v đã được duyệt chưa
+                // 10: Check whether v has been visited
                 boolean neighborVisited = visitedVertex.contains(v);
+                steps.add(createStep(10, neighborVisited ? "Vertex " + v.getLabel() + " has already been visited" : "Vertex " + v.getLabel() + " has not been visited",
+                        currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
-                steps.add(createStep(10, neighborVisited ? "Đỉnh " + v.getLabel() + " đã được duyệt" : "Đỉnh " + v.getLabel() + " chưa được duyệt",
-                        currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors ));
-
-                // 11: Push nếu chưa được duyệt
+                // 11: Push unvisited neighbor
                 if (!neighborVisited) {
                     stack.push(v);
-                    steps.add(createStep(11, "Đưa đỉnh " + v.getLabel() + " vào Stack", currentVertex,
-                            currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
+                    steps.add(createStep(11, "Push vertex " + v.getLabel() + " onto the stack",
+                            currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
                 }
             }
+
             currentNeighbor = null;
             currentEdge = null;
             sortedNeighbors.clear();
         }
 
-        // 12: Trả về kết quả
-        steps.add(createStep(12,"Hoàn thành thuật toán DFS", currentVertex,
-                currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
+        // 12: Finish DFS
+        steps.add(createStep(12, "DFS traversal completed",
+                currentVertex, currentNeighbor, currentEdge, resultList, stack, sortedNeighbors));
 
         return List.copyOf(steps);
     }
+
 
     private AlgorithmStep createStep(
             int lineNumber,
