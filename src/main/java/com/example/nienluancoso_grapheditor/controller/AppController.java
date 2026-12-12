@@ -4,67 +4,54 @@ import com.example.nienluancoso_grapheditor.algorithm.AlgorithmStep;
 import com.example.nienluancoso_grapheditor.algorithm.DijkstraResult;
 import com.example.nienluancoso_grapheditor.algorithm.DijkstraStep;
 import com.example.nienluancoso_grapheditor.exercise.DijkstraExerciseService;
+import com.example.nienluancoso_grapheditor.exercise.RandomGraphGenerator;
+import com.example.nienluancoso_grapheditor.export.AlgorithmImageExporter;
 import com.example.nienluancoso_grapheditor.export.AlgorithmTraceExporter;
+import com.example.nienluancoso_grapheditor.export.ExerciseExporter;
 import com.example.nienluancoso_grapheditor.model.Vertex;
-import com.example.nienluancoso_grapheditor.view.*;
+import com.example.nienluancoso_grapheditor.persistence.GraphData;
+import com.example.nienluancoso_grapheditor.persistence.GraphJsonService;
+import com.example.nienluancoso_grapheditor.persistence.GraphTextService;
+import com.example.nienluancoso_grapheditor.view.InteractionBlocker;
+import com.example.nienluancoso_grapheditor.view.NotificationView;
+import com.google.gson.JsonParseException;
 import javafx.animation.PauseTransition;
+import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXML;
-import javafx.geometry.Bounds;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.input.*;
+import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.transform.Transform;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.VBox;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import com.example.nienluancoso_grapheditor.persistence.GraphJsonService;
-import javafx.stage.FileChooser;
 import java.io.File;
 import java.io.IOException;
-import com.example.nienluancoso_grapheditor.persistence.GraphData;
-import com.google.gson.JsonParseException;
-import javafx.stage.FileChooser;
-import java.io.File;
-import java.io.IOException;import javafx.embed.swing.SwingFXUtils;
-import javafx.scene.SnapshotParameters;
-import javafx.scene.image.WritableImage;
-import javafx.scene.paint.Color;
-import com.example.nienluancoso_grapheditor.exercise.RandomGraphGenerator;
-
-import javax.imageio.ImageIO;import com.example.nienluancoso_grapheditor.persistence.GraphTextService;
-import javafx.scene.control.TextArea;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;import com.example.nienluancoso_grapheditor.export.AlgorithmImageExporter;
-import java.util.ArrayList;
-import java.util.Comparator;import com.example.nienluancoso_grapheditor.export.ExerciseExporter;
+import java.nio.file.Files;
+import java.util.*;
+import java.util.List;
+
 public class AppController {
+    // MAIN LAYOUT
     @FXML
-    public NotificationView notificationView;
-    @FXML
-    public BorderPane root;
-    @FXML
-    private Pane graphPane;
-    @FXML
-    private Slider zoomSlider;
-    @FXML
-    private Label zoomSliderLabel;
+    private BorderPane root;
     @FXML
     private ToggleGroup navigationGroup;
     @FXML
@@ -80,6 +67,28 @@ public class AppController {
     @FXML
     private VBox exercisePanel;
     @FXML
+    private Label featurePaneLabel;
+    @FXML
+    public NotificationView notificationView;
+    // GRAPH EDITOR
+    @FXML
+    private Pane graphPane;
+    @FXML
+    private Slider zoomSlider;
+    @FXML
+    private Label zoomSliderLabel;
+    @FXML
+    private Button zoomInButton;
+    @FXML
+    private Button zoomOutButton;
+    @FXML
+    private TextArea graphTextArea;
+    private final Group graphContent = new Group();
+    private final InteractionBlocker interactionBlocker = new InteractionBlocker();
+    private final GraphViewportController graphViewportController = new GraphViewportController();
+    private GraphEditorController graphEditorController;
+    // ALGORITHM CONTROLS
+    @FXML
     private ComboBox<String> algorithmComboBox;
     @FXML
     private ComboBox<Vertex> sourceComboBox;
@@ -90,29 +99,16 @@ public class AppController {
     @FXML
     private Button runStepByStepButton;
     @FXML
-    private Button prevStepButton;
-    @FXML
-    private Button pauseButton;
-    @FXML
-    private Button nextStepButton;
-    @FXML
     private Button resetButton;
     @FXML
     private Label algorithmStatusLabel;
-    @FXML
-    private Label featurePaneLabel;
-    @FXML
-    private Button zoomInButton;
-    @FXML
-    private Button zoomOutButton;
+    private AlgorithmController algorithmController;
+    private AlgorithmPanelController algorithmPanelController;
+    // ALGORITHM RESULT PANEL
     @FXML
     private VBox resultPanel;
     @FXML
-    private Label componentCountValueLabel;
-    @FXML
-    private FlowPane componentDetailsPane;
-    @FXML
-    private SplitPane detailSplitPane;
+    private SplitPane workspaceSplitPane;
     @FXML
     private TabPane resultTabPane;
     @FXML
@@ -120,15 +116,33 @@ public class AppController {
     @FXML
     private Tab executionTraceTab;
     @FXML
-    private SplitPane workspaceSplitPane;
-    @FXML
     private Label resultMetricTitleLabel;
+    @FXML
+    private Label componentCountValueLabel;
     @FXML
     private VBox componentDetailsPanel;
     @FXML
     private VBox componentCountPanel;
     @FXML
+    private FlowPane componentDetailsPane;
+    @FXML
     private ScrollPane componentDetailsScrollPane;
+    private AlgorithmResultController algorithmResultController;
+    // VISUALIZATION CONTROLS
+    @FXML
+    private Button prevStepButton;
+    @FXML
+    private Button pauseButton;
+    @FXML
+    private Button nextStepButton;
+    @FXML
+    private Slider speedSlider;
+    private PauseTransition autoPlayTimer;
+    private boolean isVisualizationRunning = false;
+    private boolean isVisualizationPaused = false;
+    // EXECUTION TRACE
+    @FXML
+    private SplitPane detailSplitPane;
     @FXML
     private Label stepDescriptionLabel;
     @FXML
@@ -137,6 +151,14 @@ public class AppController {
     private Label visitedValueLabel;
     @FXML
     private Label traversalValueLabel;
+    @FXML
+    private Label frontierTitleLabel;
+    @FXML
+    private VBox traversalTraceBox;
+    @FXML
+    private VBox dijkstraTraceBox;
+    @FXML
+    private ScrollPane pseudocodeScrollPane;
     @FXML
     private Label pseudoLine1;
     @FXML
@@ -162,55 +184,30 @@ public class AppController {
     @FXML
     private Label pseudoLine12;
     @FXML
-    private Slider speedSlider;
-    @FXML
-    private ScrollPane pseudocodeScrollPane;
-    @FXML
-    private Label frontierTitleLabel;
-    @FXML
-    private TextArea graphTextArea;
-    @FXML
-    private VBox traversalTraceBox;
-    @FXML
-    private VBox dijkstraTraceBox;
-    @FXML
     private GridPane dijkstraDistanceGrid;
     @FXML
-    private ScrollPane dijkstraTableScrollPane;
-    @FXML
     private GridPane dijkstraHeaderGrid;
+    @FXML
+    private ScrollPane dijkstraTableScrollPane;
+    private AlgorithmTraceController algorithmTraceController;
+    // GRAPH FILE SERVICES
+    private final GraphJsonService graphJsonService = new GraphJsonService();
+    private final GraphTextService graphTextService = new GraphTextService();
+    // EXERCISE
     @FXML
     private ComboBox<Vertex> exerciseSourceComboBox;
     @FXML
     private Label exerciseStatusLabel;
-
-
     private final RandomGraphGenerator randomGraphGenerator = new RandomGraphGenerator();
-    private Spinner<Integer> exerciseVertexSpinner;
     private final DijkstraExerciseService exerciseService = new DijkstraExerciseService();
-    private List<Map<Vertex, String>> exerciseExpectedAnswers = new ArrayList<>();
-
     private final VBox exerciseWorkspace = new VBox(10);
     private final GridPane exerciseTable = new GridPane();
     private final List<List<TextField>> exerciseAnswers = new ArrayList<>();
+    private List<Map<Vertex, String>> exerciseExpectedAnswers = new ArrayList<>();
+    private Spinner<Integer> exerciseVertexSpinner;
     private Vertex exerciseSource;
-    private final GraphTextService graphTextService = new GraphTextService();
-    private final GraphViewportController graphViewportController = new GraphViewportController();
-    private GraphEditorController graphEditorController;
-    private AlgorithmController algorithmController;
-    private AlgorithmPanelController algorithmPanelController;
-    private final Group graphContent = new Group();
-    private final InteractionBlocker interactionBlocker = new InteractionBlocker();
-    private AlgorithmResultController algorithmResultController;
-    private AlgorithmTraceController algorithmTraceController;
-    private PauseTransition autoPlayTimer;
 
-    private final GraphJsonService graphJsonService = new GraphJsonService();
-
-    private boolean isVisualizationRunning = false;
-    private boolean isVisualizationPaused = false;
-
-
+    // INITIALIZATION
     @FXML
     private void initialize() {
         algorithmResultController = new AlgorithmResultController(resultPanel, resultTabPane, overviewTab, executionTraceTab, resultMetricTitleLabel,
@@ -286,6 +283,7 @@ public class AppController {
         pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
         exerciseSource = null;
         exerciseAnswers.clear();
+        exerciseExpectedAnswers.clear();
         exerciseTable.getChildren().clear();
         refreshExerciseVertices();
         exerciseStatusLabel.setText("Graph changed. Generate a new exercise.");
@@ -481,8 +479,7 @@ public class AppController {
                 algorithmResultController.setTextComponentCountValueLabel(String.valueOf(traversalList.size()));
                 algorithmResultController.showOverviewTab();
             }
-        }
-        else if ("BFS".equals(algorithm)) {
+        } else if ("BFS".equals(algorithm)) {
             Vertex source = sourceComboBox.getValue();
 
             if (source != null) {
@@ -502,8 +499,7 @@ public class AppController {
                 algorithmResultController.displayTraversalResult(traversal);
                 graphEditorController.highlightTraversal(traversal);
             }
-        }
-        else if ("Moore Dijkstra".equals(algorithm)) {
+        } else if ("Moore Dijkstra".equals(algorithm)) {
             Vertex source = sourceComboBox.getValue();
             Vertex target = targetComboBox.getValue();
             if (source == null || target == null) return;
@@ -534,16 +530,13 @@ public class AppController {
         try {
             if ("DFS".equals(algorithm)) {
                 algorithmController.stepByStepDFS(source);
-            }
-            else if ("BFS".equals(algorithm)) {
+            } else if ("BFS".equals(algorithm)) {
                 algorithmController.stepByStepBFS(source);
-            }
-            else if ("Moore Dijkstra".equals(algorithm)) {
+            } else if ("Moore Dijkstra".equals(algorithm)) {
                 Vertex target = targetComboBox.getValue();
                 if (target == null) return;
                 algorithmController.stepByStepDijkstra(source, target);
-            }
-            else {
+            } else {
                 return;
             }
         } catch (IllegalArgumentException | ArithmeticException e) {
@@ -674,13 +667,6 @@ public class AppController {
     }
 
     @FXML
-    public void test(){
-
-    }
-
-
-
-    @FXML
     private void handleSaveGraph() {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Save Graph");
@@ -807,7 +793,7 @@ public class AppController {
                     file.toPath(),
                     StandardCharsets.UTF_8
             );
-            GraphData data = graphTextService.parse(text,graphPane.getWidth(),graphPane.getHeight());
+            GraphData data = graphTextService.parse(text, graphPane.getWidth(), graphPane.getHeight());
             graphEditorController.loadGraphData(data);
             graphTextArea.setText(text);
             showNotification("TXT imported successfully!");
@@ -1114,6 +1100,7 @@ public class AppController {
         exerciseTable.getChildren().clear();
         exerciseAnswers.clear();
         exerciseExpectedAnswers.clear();
+
 
         List<Vertex> vertices = new ArrayList<>(graphEditorController.getGraph().getVertexList());
         vertices.sort(Comparator.comparing(Vertex::getLabel));
