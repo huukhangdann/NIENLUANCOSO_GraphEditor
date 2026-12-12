@@ -70,6 +70,7 @@ public class AppController {
     private Label featurePaneLabel;
     @FXML
     public NotificationView notificationView;
+
     // GRAPH EDITOR
     @FXML
     private Pane graphPane;
@@ -87,6 +88,7 @@ public class AppController {
     private final InteractionBlocker interactionBlocker = new InteractionBlocker();
     private final GraphViewportController graphViewportController = new GraphViewportController();
     private GraphEditorController graphEditorController;
+
     // ALGORITHM CONTROLS
     @FXML
     private ComboBox<String> algorithmComboBox;
@@ -104,6 +106,7 @@ public class AppController {
     private Label algorithmStatusLabel;
     private AlgorithmController algorithmController;
     private AlgorithmPanelController algorithmPanelController;
+
     // ALGORITHM RESULT PANEL
     @FXML
     private VBox resultPanel;
@@ -128,6 +131,7 @@ public class AppController {
     @FXML
     private ScrollPane componentDetailsScrollPane;
     private AlgorithmResultController algorithmResultController;
+
     // VISUALIZATION CONTROLS
     @FXML
     private Button prevStepButton;
@@ -140,6 +144,7 @@ public class AppController {
     private PauseTransition autoPlayTimer;
     private boolean isVisualizationRunning = false;
     private boolean isVisualizationPaused = false;
+
     // EXECUTION TRACE
     @FXML
     private SplitPane detailSplitPane;
@@ -190,9 +195,11 @@ public class AppController {
     @FXML
     private ScrollPane dijkstraTableScrollPane;
     private AlgorithmTraceController algorithmTraceController;
+
     // GRAPH FILE SERVICES
     private final GraphJsonService graphJsonService = new GraphJsonService();
     private final GraphTextService graphTextService = new GraphTextService();
+
     // EXERCISE
     @FXML
     private ComboBox<Vertex> exerciseSourceComboBox;
@@ -210,8 +217,11 @@ public class AppController {
     // INITIALIZATION
     @FXML
     private void initialize() {
-        algorithmResultController = new AlgorithmResultController(resultPanel, resultTabPane, overviewTab, executionTraceTab, resultMetricTitleLabel,
-                componentCountValueLabel, componentDetailsPane, workspaceSplitPane, componentCountPanel, componentDetailsScrollPane, algorithmComboBox::getValue);
+        // Create Controllers
+        algorithmResultController = new AlgorithmResultController(
+                resultPanel, resultTabPane, overviewTab, executionTraceTab, resultMetricTitleLabel,
+                componentCountValueLabel, componentDetailsPane, workspaceSplitPane, componentCountPanel,
+                componentDetailsScrollPane, algorithmComboBox::getValue);
         algorithmResultController.initializeView();
 
         algorithmPanelController = new AlgorithmPanelController(sourceComboBox, targetComboBox, algorithmComboBox,
@@ -222,12 +232,13 @@ public class AppController {
 
         algorithmController = new AlgorithmController(graphEditorController.getGraph());
 
-        setupButtonIcons();
-
         Map<Integer, Label> integerLabelHashMap = initPseudocodeMap();
         algorithmTraceController = new AlgorithmTraceController(stepDescriptionLabel, stackValueLabel,
                 visitedValueLabel, traversalValueLabel, integerLabelHashMap, pseudocodeScrollPane,
                 dijkstraDistanceGrid, dijkstraHeaderGrid, dijkstraTableScrollPane);
+
+        setupButtonIcons();
+
         algorithmComboBox.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     autoPlayTimer.stop();
@@ -245,7 +256,6 @@ public class AppController {
         algorithmTraceController.loadPseudocode(
                 algorithmComboBox.getValue()
         );
-
         root.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
         graphPane.getChildren().addFirst(graphContent);
         graphContent.getTransforms().add(graphViewportController.getZoomTransform());
@@ -266,35 +276,8 @@ public class AppController {
         graphViewportController.setUpZoomSlider(graphPane, interactionBlocker, zoomSlider, zoomSliderLabel);
         graphViewportController.setUpScrollZoom(graphPane, interactionBlocker, zoomSlider);
         graphViewportController.setUpPan(graphPane, interactionBlocker);
-
         initPauseTimer();
         initializeExercise();
-    }
-
-    private void handleGraphChanged() {
-        algorithmPanelController.refreshVertexChoices(graphEditorController.getGraph());
-        algorithmPanelController.updateAlgorithmControls(graphEditorController.getGraph(),
-                runButton, runStepByStepButton, resetButton, algorithmStatusLabel);
-        algorithmPanelController.setResultPanel(false);
-        autoPlayTimer.stop();
-        algorithmController.resetStep();
-        algorithmController.resetDijkstraStep();
-        setUpAlgorithmButton();
-        pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
-        exerciseSource = null;
-        exerciseAnswers.clear();
-        exerciseExpectedAnswers.clear();
-        exerciseTable.getChildren().clear();
-        refreshExerciseVertices();
-        exerciseStatusLabel.setText("Graph changed. Generate a new exercise.");
-    }
-
-    private void setUpAlgorithmButton() {
-        nextStepButton.setDisable(true);
-        prevStepButton.setDisable(true);
-        pauseButton.setDisable(true);
-        isVisualizationPaused = false;
-        isVisualizationRunning = false;
     }
 
     private Map<Integer, Label> initPseudocodeMap() {
@@ -314,31 +297,6 @@ public class AppController {
         return pseudoMap;
     }
 
-    private void handleKeyPressed(KeyEvent keyEvent) {
-        graphEditorController.handleKeyPressed(keyEvent);
-    }
-
-    // Zoom Handle method
-    public void handleZoomIn() {
-        graphViewportController.zoomIn(zoomSlider);
-    }
-
-    public void handleZoomOut() {
-        graphViewportController.zoomOut(zoomSlider);
-    }
-
-    public void handleResetZoom() {
-        graphViewportController.resetZoom(zoomSlider);
-    }
-
-
-    private FontIcon createIcon(Feather iconType, int size) {
-        FontIcon icon = new FontIcon(iconType);
-        icon.setIconSize(size);
-        icon.setIconColor(Color.web("#52525B"));
-        return icon;
-    }
-
     private void setupButtonIcons() {
         featurePaneLabel.setGraphic(createIcon(Feather.LAYERS, 16));
         runStepByStepButton.setGraphic(createIcon(Feather.ACTIVITY, 16));
@@ -354,6 +312,14 @@ public class AppController {
         zoomInButton.setGraphic(createIcon(Feather.ZOOM_IN, 16));
     }
 
+    private FontIcon createIcon(Feather iconType, int size) {
+        FontIcon icon = new FontIcon(iconType);
+        icon.setIconSize(size);
+        icon.setIconColor(Color.web("#52525B"));
+        return icon;
+    }
+
+    // UI, Nav
     private void setupLeftNavigation() {
         navigationGroup.selectedToggleProperty().addListener(
                 (observable, oldToggle, newToggle) -> {
@@ -366,7 +332,6 @@ public class AppController {
                     switchLeftPanel(newToggle);
                 }
         );
-
         navigationGroup.selectToggle(algorithmButtonNav);
     }
 
@@ -388,7 +353,6 @@ public class AppController {
             autoPlayTimer.stop();
             setUpAlgorithmButton();
             algorithmResultController.setResultPanelVisible(false);
-
             if (!workspaceSplitPane.getItems().contains(exerciseWorkspace)) {
                 workspaceSplitPane.getItems().add(exerciseWorkspace);
             }
@@ -397,7 +361,6 @@ public class AppController {
         } else {
             workspaceSplitPane.getItems().remove(exerciseWorkspace);
         }
-
         if (selectedToggle == graphButtonNav) {
             graphTextArea.setText(
                     graphTextService.toText(
@@ -427,7 +390,6 @@ public class AppController {
                         .subtract(notificationView.widthProperty())
                         .subtract(20)
         );
-
         notificationView.setLayoutY(20);
     }
 
@@ -444,6 +406,58 @@ public class AppController {
         notificationView.show(message);
     }
 
+    // GRAPH EDITOR
+    private void handleGraphChanged() {
+        algorithmPanelController.refreshVertexChoices(graphEditorController.getGraph());
+        algorithmPanelController.updateAlgorithmControls(graphEditorController.getGraph(),
+                runButton, runStepByStepButton, resetButton, algorithmStatusLabel);
+        algorithmPanelController.setResultPanel(false);
+        autoPlayTimer.stop();
+        algorithmController.resetStep();
+        algorithmController.resetDijkstraStep();
+        setUpAlgorithmButton();
+        pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
+        exerciseSource = null;
+        exerciseAnswers.clear();
+        exerciseExpectedAnswers.clear();
+        exerciseTable.getChildren().clear();
+        refreshExerciseVertices();
+        exerciseStatusLabel.setText("Graph changed. Generate a new exercise.");
+    }
+
+    private void handleKeyPressed(KeyEvent keyEvent) {
+        graphEditorController.handleKeyPressed(keyEvent);
+    }
+
+    public void handleZoomIn() {
+        graphViewportController.zoomIn(zoomSlider);
+    }
+
+    public void handleZoomOut() {
+        graphViewportController.zoomOut(zoomSlider);
+    }
+
+    public void handleResetZoom() {
+        graphViewportController.resetZoom(zoomSlider);
+    }
+
+    public void deleteAll() {
+        graphEditorController.deleteAll();
+    }
+
+    public void deleteSelected() {
+        graphEditorController.deleteSelected();
+    }
+
+    // ALGORITHM EXECUTION
+    private void setUpAlgorithmButton() {
+        nextStepButton.setDisable(true);
+        prevStepButton.setDisable(true);
+        pauseButton.setDisable(true);
+        isVisualizationPaused = false;
+        isVisualizationRunning = false;
+    }
+
     public void handleRunButton() {
         if (autoPlayTimer != null) {
             autoPlayTimer.stop();
@@ -456,7 +470,6 @@ public class AppController {
             // Turn on resultPanel
             algorithmPanelController.setResultPanel(true);
             algorithmResultController.updateWorkspaceDivider();
-
             List<List<Vertex>> components = algorithmController.findConnectedComponents();
             algorithmResultController.setTextComponentCountValueLabel(String.valueOf(components.size()));
             algorithmResultController.displayComponentDetails(components);
@@ -520,7 +533,6 @@ public class AppController {
         }
     }
 
-
     @FXML
     private void handleRunStepByStepButton() {
         String algorithm = algorithmComboBox.getValue();
@@ -568,7 +580,7 @@ public class AppController {
         playNextStepAutomatically();
     }
 
-
+    // VISUALIZATION
     private void initPauseTimer() {
         autoPlayTimer = new PauseTransition(getDurationFromSpeedSlider());
         autoPlayTimer.setOnFinished(event -> playNextStepAutomatically());
@@ -604,7 +616,6 @@ public class AppController {
         }
     }
 
-
     private void playNextStepAutomatically() {
         if (!hasNextVisualizationStep()) {
             autoPlayTimer.stop();
@@ -620,6 +631,22 @@ public class AppController {
         autoPlayTimer.playFromStart();
     }
 
+    @FXML
+    private void handlePauseButton() {
+        if (!isVisualizationPaused) {
+            autoPlayTimer.stop();
+            isVisualizationRunning = false;
+            isVisualizationPaused = true;
+            pauseButton.setGraphic(createIcon(Feather.PLAY, 16));
+            updateStatusStepButton();
+        } else {
+            isVisualizationRunning = true;
+            isVisualizationPaused = false;
+            pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
+            updateStatusStepButton();
+            playNextStepAutomatically();
+        }
+    }
 
     @FXML
     private void handleNextStepButton() {
@@ -640,32 +667,53 @@ public class AppController {
         prevStepButton.setDisable(!isVisualizationPaused || !hasPreviousVisualizationStep());
     }
 
-    @FXML
-    private void handlePauseButton() {
-        if (!isVisualizationPaused) {
-            autoPlayTimer.stop();
-            isVisualizationRunning = false;
-            isVisualizationPaused = true;
-            pauseButton.setGraphic(createIcon(Feather.PLAY, 16));
-            updateStatusStepButton();
+    private void updateTraceLayout(String algorithm) {
+        boolean isDijkstra = "Moore Dijkstra".equals(algorithm);
+        traversalTraceBox.setVisible(!isDijkstra);
+        traversalTraceBox.setManaged(!isDijkstra);
+        dijkstraTraceBox.setVisible(isDijkstra);
+        dijkstraTraceBox.setManaged(isDijkstra);
+    }
+
+    private boolean isDijkstraVisualization() {
+        return "Moore Dijkstra".equals(
+                algorithmComboBox.getValue()
+        );
+    }
+
+    private boolean hasNextVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.hasNextDijkstraStep()
+                : algorithmController.hasNextStep();
+    }
+
+    private boolean hasPreviousVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.hasPreviousDijkstraStep()
+                : algorithmController.hasPreviousStep();
+    }
+
+    private boolean nextVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.nextDijkstraStep()
+                : algorithmController.nextStep();
+    }
+
+    private boolean previousVisualizationStep() {
+        return isDijkstraVisualization()
+                ? algorithmController.previousDijkstraStep()
+                : algorithmController.previousStep();
+    }
+
+    private void resetVisualizationStep() {
+        if (isDijkstraVisualization()) {
+            algorithmController.resetDijkstraStep();
         } else {
-            isVisualizationRunning = true;
-            isVisualizationPaused = false;
-            pauseButton.setGraphic(createIcon(Feather.PAUSE, 16));
-            updateStatusStepButton();
-            playNextStepAutomatically();
+            algorithmController.resetStep();
         }
     }
 
-
-    public void deleteAll() {
-        graphEditorController.deleteAll();
-    }
-
-    public void deleteSelected() {
-        graphEditorController.deleteSelected();
-    }
-
+    // GRAPH FILE
     @FXML
     private void handleSaveGraph() {
         FileChooser fileChooser = new FileChooser();
@@ -712,6 +760,60 @@ public class AppController {
         }
     }
 
+    @FXML
+    private void handleApplyGraphText() {
+        try {
+            GraphData data = graphTextService.parse(graphTextArea.getText(), graphPane.getWidth(), graphPane.getHeight());
+            graphEditorController.loadGraphData(data);
+            showNotification("Graph updated successfully!");
+        } catch (IllegalArgumentException e) {
+            showNotification(
+                    "Invalid graph text: " + e.getMessage()
+            );
+        }
+    }
+
+    @FXML
+    private void handleOpenTXT() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Open Graph TXT");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
+        File file = chooser.showOpenDialog(graphPane.getScene().getWindow());
+        if (file == null) return;
+        try {
+            String text = Files.readString(
+                    file.toPath(),
+                    StandardCharsets.UTF_8
+            );
+            GraphData data = graphTextService.parse(text, graphPane.getWidth(), graphPane.getHeight());
+            graphEditorController.loadGraphData(data);
+            graphTextArea.setText(text);
+            showNotification("TXT imported successfully!");
+        } catch (IOException | IllegalArgumentException e) {
+            showNotification(
+                    "Failed to import TXT: " + e.getMessage()
+            );
+        }
+    }
+
+    @FXML
+    private void handleSaveTXT() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Export Graph TXT");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
+        chooser.setInitialFileName("graph.txt");
+        File file = chooser.showSaveDialog(graphPane.getScene().getWindow());
+        if (file == null) return;
+        try {
+            String text = graphTextService.toText(graphEditorController.getGraph());
+            Files.writeString(file.toPath(), text, StandardCharsets.UTF_8);
+            showNotification("TXT exported successfully!");
+        } catch (IOException e) {
+            showNotification(
+                    "Failed to export TXT: " + e.getMessage()
+            );
+        }
+    }
 
     @FXML
     private void handleExportPNG() {
@@ -767,64 +869,7 @@ public class AppController {
         }
     }
 
-    @FXML
-    private void handleApplyGraphText() {
-        try {
-            GraphData data = graphTextService.parse(graphTextArea.getText(), graphPane.getWidth(), graphPane.getHeight());
-            graphEditorController.loadGraphData(data);
-            showNotification("Graph updated successfully!");
-        } catch (IllegalArgumentException e) {
-            showNotification(
-                    "Invalid graph text: " + e.getMessage()
-            );
-        }
-    }
-
-
-    @FXML
-    private void handleOpenTXT() {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Open Graph TXT");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
-        File file = chooser.showOpenDialog(graphPane.getScene().getWindow());
-        if (file == null) return;
-        try {
-            String text = Files.readString(
-                    file.toPath(),
-                    StandardCharsets.UTF_8
-            );
-            GraphData data = graphTextService.parse(text, graphPane.getWidth(), graphPane.getHeight());
-            graphEditorController.loadGraphData(data);
-            graphTextArea.setText(text);
-            showNotification("TXT imported successfully!");
-        } catch (IOException | IllegalArgumentException e) {
-            showNotification(
-                    "Failed to import TXT: " + e.getMessage()
-            );
-        }
-    }
-
-
-    @FXML
-    private void handleSaveTXT() {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export Graph TXT");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
-        chooser.setInitialFileName("graph.txt");
-        File file = chooser.showSaveDialog(graphPane.getScene().getWindow());
-        if (file == null) return;
-        try {
-            String text = graphTextService.toText(graphEditorController.getGraph());
-            Files.writeString(file.toPath(), text, StandardCharsets.UTF_8);
-            showNotification("TXT exported successfully!");
-        } catch (IOException e) {
-            showNotification(
-                    "Failed to export TXT: " + e.getMessage()
-            );
-        }
-    }
-
-
+    // ALGORITHMS EXPORT
     @FXML
     private void handleExportTrace() {
         String algorithm = algorithmComboBox.getValue();
@@ -853,55 +898,6 @@ public class AppController {
             showNotification("Export failed: " + e.getMessage());
         }
     }
-
-
-    private void updateTraceLayout(String algorithm) {
-        boolean isDijkstra = "Moore Dijkstra".equals(algorithm);
-        traversalTraceBox.setVisible(!isDijkstra);
-        traversalTraceBox.setManaged(!isDijkstra);
-        dijkstraTraceBox.setVisible(isDijkstra);
-        dijkstraTraceBox.setManaged(isDijkstra);
-    }
-
-
-    private boolean isDijkstraVisualization() {
-        return "Moore Dijkstra".equals(
-                algorithmComboBox.getValue()
-        );
-    }
-
-    private boolean hasNextVisualizationStep() {
-        return isDijkstraVisualization()
-                ? algorithmController.hasNextDijkstraStep()
-                : algorithmController.hasNextStep();
-    }
-
-    private boolean hasPreviousVisualizationStep() {
-        return isDijkstraVisualization()
-                ? algorithmController.hasPreviousDijkstraStep()
-                : algorithmController.hasPreviousStep();
-    }
-
-    private boolean nextVisualizationStep() {
-        return isDijkstraVisualization()
-                ? algorithmController.nextDijkstraStep()
-                : algorithmController.nextStep();
-    }
-
-    private boolean previousVisualizationStep() {
-        return isDijkstraVisualization()
-                ? algorithmController.previousDijkstraStep()
-                : algorithmController.previousStep();
-    }
-
-    private void resetVisualizationStep() {
-        if (isDijkstraVisualization()) {
-            algorithmController.resetDijkstraStep();
-        } else {
-            algorithmController.resetStep();
-        }
-    }
-
 
     @FXML
     private void handleExportAlgorithmPNG() {
@@ -1017,6 +1013,7 @@ public class AppController {
         return vertices.stream().map(Vertex::getLabel).collect(java.util.stream.Collectors.joining(" -> "));
     }
 
+    // Exercise
     private void initializeExercise() {
         exerciseSourceComboBox.setConverter(sourceComboBox.getConverter());
 
